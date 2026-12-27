@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Nghe ở chế độ nền</string>
     <string name="back_again_to_exit">Nhấn lại lần nữa để thoát</string>
     <string name="navigate_back">Trở lại</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">Không có kết nối. Hãy kiểm tra mạng rồi thử lại.</string>
     <string name="signin_error_refused">YouTube đã từ chối yêu cầu đăng nhập. Hãy thử lại.</string>
     <string name="signin_error_failed">Đăng nhập không thành công. Hãy thử lại.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

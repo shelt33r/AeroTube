@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Dengar di latar belakang</string>
     <string name="back_again_to_exit">Tekan kembali sekali lagi untuk keluar</string>
     <string name="navigate_back">Belakang</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">Tiada sambungan. Semak rangkaian dan cuba lagi.</string>
     <string name="signin_error_refused">YouTube menolak log masuk. Cuba lagi.</string>
     <string name="signin_error_failed">Log masuk gagal. Cuba lagi.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

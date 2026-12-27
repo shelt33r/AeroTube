@@ -1,22 +1,69 @@
 @file:OptIn(UnstableApi::class)
 package com.hhst.youtubelite.player.datasource
 
+import android.media.MediaCodecList
+import android.media.MediaFormat as PlatformFormat
+import android.os.Build
 import androidx.annotation.OptIn
-import androidx.media3.common.util.UnstableApi
-
 import androidx.annotation.VisibleForTesting
+import androidx.media3.common.Format as MediaFormat
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.CodecSpecificDataUtil
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import com.hhst.youtubelite.extractor.Format
-import androidx.media3.common.Format as MediaFormat
-import android.media.MediaFormat as PlatformFormat
 
 object CodecCapabilities {
     internal class Decoder(val hardware: Boolean, val supports: (Format) -> Boolean)
 
     private val cache = HashMap<String, List<Decoder>?>()
     private var testDecoders: Map<String, List<Decoder>?>? = null
+
+    private val SOFTWARE_DECODER_MARKERS = listOf(
+        "c2.android.",
+        "omx.google.",
+        "dav1d",
+        "av1.decoder",
+    )
+
+    internal fun isSoftwareDecoderName(name: String): Boolean {
+        val lower = name.lowercase()
+        return SOFTWARE_DECODER_MARKERS.any { lower.contains(it) }
+    }
+
+    /**
+     * Queries platform [MediaCodecList] for hardware-accelerated video decoders
+     * and returns prioritized MIME types (H.264 -> VP9 -> H.265).
+     * AV1 is intentionally excluded from preferred MIME types to avoid CPU/battery drain.
+     */
+    fun preferredHardwareVideoMimeTypes(): Array<String> {
+        val candidates = listOf(
+            MimeTypes.VIDEO_H264,
+            MimeTypes.VIDEO_VP9,
+            MimeTypes.VIDEO_H265,
+        )
+        val hardwareSupported = runCatching {
+            val codecInfos = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+            candidates.filter { mime ->
+                codecInfos.any { info ->
+                    if (info.isEncoder) return@any false
+                    if (isSoftwareDecoderName(info.name)) return@any false
+                    val supportsMime = info.supportedTypes.any { it.equals(mime, ignoreCase = true) }
+                    if (!supportsMime) return@any false
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        info.isHardwareAccelerated
+                    } else {
+                        true
+                    }
+                }
+            }
+        }.getOrNull().orEmpty()
+        return if (hardwareSupported.isNotEmpty()) {
+            hardwareSupported.toTypedArray()
+        } else {
+            arrayOf(MimeTypes.VIDEO_H264, MimeTypes.VIDEO_VP9)
+        }
+    }
 
     fun isDecodable(format: Format): Boolean {
         if (format.audioOnly) return true
@@ -43,7 +90,8 @@ object CodecCapabilities {
         if (cache.containsKey(mime)) return cache[mime]
         val result = runCatching {
             MediaCodecUtil.getDecoderInfos(mime, false, false).map { info ->
-                Decoder(info.hardwareAccelerated) { source ->
+                val hw = info.hardwareAccelerated && !isSoftwareDecoderName(info.name)
+                Decoder(hw) { source ->
                     val format = MediaFormat.Builder().setSampleMimeType(mime).setCodecs(source.codec)
                         .setWidth(source.width).setHeight(source.height)
                         .setFrameRate(source.fps.takeIf { it > 0 }?.toFloat() ?: MediaFormat.NO_VALUE.toFloat())

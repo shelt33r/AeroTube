@@ -14,12 +14,41 @@ import androidx.media3.exoplayer.audio.AudioRendererEventListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.video.VideoRendererEventListener
+import com.hhst.youtubelite.player.datasource.CodecCapabilities
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /** Retains the platform decoder and Opus preroll while avoiding decode of whole old DASH chunks. */
 internal open class PlaybackRenderersFactory(context: Context) : DefaultRenderersFactory(context) {
+    override fun buildVideoRenderers(
+        context: Context,
+        extensionRendererMode: Int,
+        mediaCodecSelector: MediaCodecSelector,
+        enableDecoderFallback: Boolean,
+        eventHandler: Handler,
+        eventListener: VideoRendererEventListener,
+        allowedVideoJoiningTimeMs: Long,
+        out: ArrayList<Renderer>,
+    ) {
+        val hardwarePrioritySelector = MediaCodecSelector { mimeType, requiresSecure, requiresTunneling ->
+            val infos = mediaCodecSelector.getDecoderInfos(mimeType, requiresSecure, requiresTunneling)
+            filterAndPrioritizeVideoDecoders(mimeType, infos)
+        }
+        super.buildVideoRenderers(
+            context,
+            extensionRendererMode,
+            hardwarePrioritySelector,
+            enableDecoderFallback,
+            eventHandler,
+            eventListener,
+            allowedVideoJoiningTimeMs,
+            out,
+        )
+    }
+
     override fun buildAudioRenderers(
         context: Context, extensionRendererMode: Int, mediaCodecSelector: MediaCodecSelector,
         enableDecoderFallback: Boolean, audioSink: AudioSink, eventHandler: Handler,
@@ -27,6 +56,25 @@ internal open class PlaybackRenderersFactory(context: Context) : DefaultRenderer
     ) {
         out += SeekAudioRenderer(context, codecAdapterFactory, mediaCodecSelector,
             enableDecoderFallback, eventHandler, eventListener, audioSink)
+    }
+
+    companion object {
+        /**
+         * Prioritize hardware-accelerated decoders and block software AV1 decoding
+         * (libdav1d / c2.android.av1.decoder) which overheats the CPU and drains battery.
+         */
+        internal fun filterAndPrioritizeVideoDecoders(
+            mimeType: String,
+            infos: List<MediaCodecInfo>,
+        ): List<MediaCodecInfo> {
+            val isHardware: (MediaCodecInfo) -> Boolean = { info ->
+                info.hardwareAccelerated && !CodecCapabilities.isSoftwareDecoderName(info.name)
+            }
+            if (mimeType == MimeTypes.VIDEO_AV1) {
+                return infos.filter(isHardware)
+            }
+            return infos.sortedByDescending { if (isHardware(it)) 1 else 0 }
+        }
     }
 }
 

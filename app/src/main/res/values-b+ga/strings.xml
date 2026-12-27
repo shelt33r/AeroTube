@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Éist sa chúlra</string>
     <string name="back_again_to_exit">Brúigh ar ais arís chun imeacht</string>
     <string name="navigate_back">Ar ais</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">Gan ceangal. Seiceáil an líonra agus bain triail eile as.</string>
     <string name="signin_error_refused">Dhiúltaigh YouTube an síniú isteach. Bain triail eile as.</string>
     <string name="signin_error_failed">Theip ar an síniú isteach. Bain triail eile as.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Dengekeun di tukang</string>
     <string name="back_again_to_exit">Pencét deui pikeun kaluar</string>
     <string name="navigate_back">Balik deui</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">Teu aya sambungan. Pariksa jaringan teras cobian deui.</string>
     <string name="signin_error_refused">YouTube nolak pamundut asup. Cobian deui.</string>
     <string name="signin_error_failed">Teu tiasa asup. Cobian deui.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

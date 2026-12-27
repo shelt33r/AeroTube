@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">പശ്ചാത്തലത്തിൽ കേൾക്കുക</string>
     <string name="back_again_to_exit">പുറത്തുകടക്കാൻ വീണ്ടും വീണ്ടും അമർത്തുക</string>
     <string name="navigate_back">തിരികെ</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">കണക്ഷനില്ല. നെറ്റ്‌വർക്ക് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="signin_error_refused">YouTube സൈൻ ഇൻ നിരസിച്ചു. വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="signin_error_failed">സൈൻ ഇൻ ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

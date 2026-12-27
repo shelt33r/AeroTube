@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Dëgjo në sfond</string>
     <string name="back_again_to_exit">Shtypni përsëri për të dalë</string>
     <string name="navigate_back">Mbrapa</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">Nuk ka lidhje. Kontrollo rrjetin dhe provo sërish.</string>
     <string name="signin_error_refused">YouTube e refuzoi identifikimin. Provo sërish.</string>
     <string name="signin_error_failed">Identifikimi dështoi. Provo sërish.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

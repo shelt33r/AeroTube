@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">నేపథ్యంలో వినండి</string>
     <string name="back_again_to_exit">నిష్క్రమించడానికి మళ్లీ వెనుకకు నొక్కండి</string>
     <string name="navigate_back">వెనుకకు</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">కనెక్షన్ లేదు. నెట్‌వర్క్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.</string>
     <string name="signin_error_refused">YouTube సైన్ ఇన్ అభ్యర్థనను తిరస్కరించింది. మళ్లీ ప్రయత్నించండి.</string>
     <string name="signin_error_failed">సైన్ ఇన్ కాలేదు. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

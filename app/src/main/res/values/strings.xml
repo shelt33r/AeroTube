@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Listen in background</string>
     <string name="back_again_to_exit">Press Back again to exit</string>
     <string name="navigate_back">Back</string>
@@ -450,6 +450,9 @@
     <string name="settings_private_browsing_summary">Don\'t send watch progress or save local history</string>
     <string name="settings_data_saver">Data saver</string>
     <string name="settings_data_saver_summary">Skip prefetching the next Short\'s media</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
     <string name="settings_background_play">Background play</string>
     <string name="settings_background_play_summary">Keep audio playing after leaving the app</string>
     <string name="settings_pip">Picture-in-picture</string>
@@ -459,7 +462,7 @@
     <string name="settings_notifications_state_on">On</string>
     <string name="settings_notifications_state_off">Off</string>
     <string name="settings_open_system_settings">Open system settings</string>
-    <string name="settings_open_system_settings_summary">Android notification settings for Litube</string>
+    <string name="settings_open_system_settings_summary">Android notification settings for AeroTube</string>
     <string name="settings_state_on">On</string>
     <string name="settings_state_off">Off</string>
     <string name="cast_searching">Searching…</string>

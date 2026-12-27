@@ -67,9 +67,14 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hhst.youtubelite.R
 import com.hhst.youtubelite.player.GestureUi
+import com.hhst.youtubelite.player.PlaybackLifecycle
 import com.hhst.youtubelite.player.PlayerUiState
+import com.hhst.youtubelite.watch.domain.WatchRelated
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
@@ -101,10 +106,19 @@ fun PlayerSurface(
     transitionFrame: android.graphics.Bitmap? = null,
     chromeAlpha: () -> Float = { 1f },
     showPipLoadingIndicator: Boolean = true,
+    relatedVideos: List<WatchRelated> = emptyList(),
+    onSelectRelatedVideo: (WatchRelated) -> Unit = {},
 ) {
     var sheet by remember { mutableStateOf<PlayerSheet?>(null) }
     var dialog by remember { mutableStateOf<PlayerDialog?>(null) }
     var menu by remember { mutableStateOf<PlayerAnchorMenu?>(null) }
+    var isRelatedVisible by remember { mutableStateOf(false) }
+    val screenOff by PlaybackLifecycle.screenOff.collectAsStateWithLifecycle()
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsStateWithLifecycle()
+    val uiActive = lifecycleState.isAtLeast(Lifecycle.State.STARTED) && !screenOff
+    LaunchedEffect(state.controlsVisible, state.scrubbing, uiActive) {
+        callbacks.onUiProgressActive((state.controlsVisible || state.scrubbing) && uiActive)
+    }
     val miniTransition = LocalMiniTransitionActive.current
     val miniChromeAlpha = LocalMiniChromeAlpha.current
     state.castFailure?.let { report -> CastFailureDialog(report, callbacks::onCastFailureDismiss) }
@@ -172,7 +186,11 @@ fun PlayerSurface(
             sheet = null
             dialog = null
             menu = null
+            isRelatedVisible = false
         }
+    }
+    LaunchedEffect(state.fullscreen, state.locked) {
+        if (!state.fullscreen || state.locked) isRelatedVisible = false
     }
     LaunchedEffect(state.mini) {
         if (state.mini) {
@@ -195,6 +213,7 @@ fun PlayerSurface(
         if (sheet != PlayerSheet.Queue) sheet = null
         dialog = null
         menu = null
+        isRelatedVisible = false
     }
 
     // Boolean projection: the auto-hide timer keys on gesture presence, not on
@@ -207,9 +226,9 @@ fun PlayerSurface(
 
     LaunchedEffect(
         state.controlsVisible, state.isPlaying, state.locked, state.scrubbing,
-        sheet, dialog, menu, state.error, state.videoId, state.fullscreen, gestureActive,
+        sheet, dialog, menu, isRelatedVisible, state.error, state.videoId, state.fullscreen, gestureActive, uiActive,
     ) {
-        if (sheet != null || dialog != null || menu != null || state.locked ||
+        if (!uiActive || isRelatedVisible || sheet != null || dialog != null || menu != null || state.locked ||
             state.error != null || state.scrubbing || gestureActive
         ) {
             return@LaunchedEffect
@@ -221,7 +240,8 @@ fun PlayerSurface(
     }
     // Read States inside snapshotFlow: reading them in composition would
     // subscribe this whole surface to the pointer-rate writes.
-    LaunchedEffect(Unit) {
+    LaunchedEffect(uiActive) {
+        if (!uiActive) return@LaunchedEffect
         snapshotFlow { hintState.value }.collectLatest { hint ->
             if (hint != null) {
                 delay(HINT_AUTO_HIDE_MS)
@@ -231,7 +251,8 @@ fun PlayerSurface(
     }
     // One-shot feedback: nothing else clears the arcs, so they would stick
     // without this timer.
-    LaunchedEffect(Unit) {
+    LaunchedEffect(uiActive) {
+        if (!uiActive) return@LaunchedEffect
         snapshotFlow { gestureState.value }.collectLatest { gesture ->
             if (gesture is GestureUi.DoubleTapSeek) {
                 delay(SEEK_ARC_HIDE_MS)
@@ -371,6 +392,11 @@ fun PlayerSurface(
                             fullscreen = state.fullscreen,
                             zoom = zoom,
                             fullscreenSwipe = fullscreenSwipe,
+                            onBottomSwipeUp = {
+                                if (state.fullscreen && !state.locked && !pip && relatedVideos.isNotEmpty()) {
+                                    isRelatedVisible = true
+                                }
+                            },
                         ),
                         zoneEnabled = { zone ->
                             if (state.casting && zone == GestureMath.GestureZone.BRIGHTNESS) {
@@ -384,6 +410,8 @@ fun PlayerSurface(
                             !state.mini && !state.casting && !pip,
                         restartKey = state.casting,
                         fullscreenEntry = !state.fullscreen && !state.mini,
+                        bottomSwipeUpEnabled = state.fullscreen && !state.locked && !pip &&
+                            relatedVideos.isNotEmpty() && !isRelatedVisible,
                     ),
             ) {
                 val showChrome = (state.controlsVisible || seekGestureActive) && !state.locked && !pip
@@ -422,6 +450,7 @@ fun PlayerSurface(
                                 callbacks = callbacks,
                                 showAuthor = showChromeAuthor,
                                 sizing = chromeSizing,
+                                animationsActive = uiActive,
                                 modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { topBarHeightPx = it.height },
                             )
                             BottomBar(
@@ -437,6 +466,8 @@ fun PlayerSurface(
                                 compact = compactChrome,
                                 sizing = chromeSizing,
                                 onTrackAnchor = { trackClearancePx = it },
+                                showRelatedButton = relatedVideos.isNotEmpty(),
+                                onOpenRelated = { isRelatedVisible = true },
                                 modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { bottomBarHeightPx = it.height },
                             )
                         }
@@ -582,6 +613,15 @@ fun PlayerSurface(
                 onClose = {}, onRestore = {}, onQueue = {}, modifier = Modifier.graphicsLayer { alpha = miniChromeAlpha() })
         }
 
+        if (isRelatedVisible && state.fullscreen && !pip && !state.locked) {
+            FullscreenRelatedCarousel(
+                items = relatedVideos,
+                onSelect = onSelectRelatedVideo,
+                onDismiss = { isRelatedVisible = false },
+                modifier = sidePad,
+            )
+        }
+
         PlayerSheetHost(
             sheet = sheet,
             state = state,
@@ -659,15 +699,16 @@ private fun rememberGestureCallbacks(
     fullscreen: Boolean,
     zoom: VideoZoom,
     fullscreenSwipe: FullscreenSwipeHandle?,
+    onBottomSwipeUp: () -> Unit = {},
 ): GestureCallbacks {
     val haptic = com.hhst.youtubelite.ui.design.rememberHapticAction(com.hhst.youtubelite.core.HapticsController.Event.GESTURE_THRESHOLD)
-    return remember(callbacks, locked, fullscreen, zoom, fullscreenSwipe, haptic) {
+    return remember(callbacks, locked, fullscreen, zoom, fullscreenSwipe, haptic, onBottomSwipeUp) {
     if (locked) {
         object : GestureCallbacks {
             override fun onTap() = Unit
         }
     } else {
-        ForwardingGestures(callbacks, fullscreen, zoom, fullscreenSwipe, haptic)
+        ForwardingGestures(callbacks, fullscreen, zoom, fullscreenSwipe, haptic, onBottomSwipeUp)
     }
 }
 }
@@ -678,7 +719,9 @@ private class ForwardingGestures(
     private val zoom: VideoZoom,
     private val fullscreenSwipe: FullscreenSwipeHandle?,
     private val fullscreenHaptic: () -> Unit,
+    private val bottomSwipeUp: () -> Unit,
 ) : GestureCallbacks {
+    override fun onBottomSwipeUp() = bottomSwipeUp()
     override fun onTap() = c.onToggleControls()
     override fun onDoubleTapSeek(offsetMs: Long) = c.onDoubleTapSeek(offsetMs)
     override fun onDoubleTapCenter() = c.onPlayPause()

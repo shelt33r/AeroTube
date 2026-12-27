@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Gbọ ni abẹlẹ</string>
     <string name="back_again_to_exit">Tẹ pada lẹẹkansi lati jade</string>
     <string name="navigate_back">Pada</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">Kò sí ìsopọ̀. Ṣàyẹ̀wò nẹ́tíwọ́ọ̀kì kí o sì tún gbìyànjú.</string>
     <string name="signin_error_refused">YouTube kọ wíwọlé. Tún gbìyànjú.</string>
     <string name="signin_error_failed">Wíwọlé kò yọrí sí rere. Tún gbìyànjú.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

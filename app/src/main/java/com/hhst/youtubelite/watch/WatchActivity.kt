@@ -607,8 +607,14 @@ class WatchActivity : com.hhst.youtubelite.player.PlaybackActivity(), com.hhst.y
                     onDismiss = playerViewModel::onMiniClose,
                     modifier = Modifier.then(if (panelsCover) Modifier.clearAndSetSemantics {} else Modifier),
                 ) {
-                    WatchPlayer(Modifier.fillMaxSize(), { onBackPressedDispatcher.onBackPressed() }, pip, presentationState = miniHandoffState,
-                        chromeAlpha = { watchPageAlpha(pageProgress()) })
+                    WatchPlayer(
+                        Modifier.fillMaxSize(),
+                        { onBackPressedDispatcher.onBackPressed() },
+                        pip,
+                        presentationState = miniHandoffState,
+                        chromeAlpha = { watchPageAlpha(pageProgress()) },
+                        relatedVideos = (state.content as? WatchContent.Ready)?.page?.related.orEmpty(),
+                    )
                 }
                 if (state.searchOpen) Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
                     val query = state.draftQuery.trim()

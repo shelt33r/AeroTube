@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">背景收聽</string>
     <string name="back_again_to_exit">再按一次返回鍵即可結束</string>
     <string name="navigate_back">返回</string>
@@ -729,4 +729,7 @@
     <string name="signin_error_connection">無法連線，請檢查網路後重試。</string>
     <string name="signin_error_refused">YouTube 拒絕了此次登入，請重試。</string>
     <string name="signin_error_failed">登入失敗，請重試。</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

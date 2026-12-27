@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Dengarkan di latar belakang</string>
     <string name="back_again_to_exit">Tekan kembali lagi untuk keluar</string>
     <string name="navigate_back">Kembali</string>
@@ -727,4 +727,7 @@
     <string name="ui_something_went_wrong_please_try_again">Terjadi kesalahan. Coba lagi.</string>
     <string name="chat_message_character_limit">Pesan dibatasi hingga %1$d karakter.</string>
     <string name="playlist_action_entry_limit">Playlist ini melebihi batas %1$d entri; tindakan hanya akan diterapkan pada %2$d entri pertama.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

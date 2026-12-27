@@ -175,6 +175,8 @@ interface PlaybackApi {
     fun stop()
     fun setVideoVisible(visible: Boolean) {}
     fun setAudioOnly(enabled: Boolean) {}
+    fun setVideoPowerSave(enabled: Boolean) {}
+    fun setUiProgressActive(active: Boolean) {}
     fun setVideoSurface(surface: SurfaceView?)
     fun playOrPause()
     fun play()
@@ -267,7 +269,7 @@ class PlaybackEngine(
     private val player: ExoPlayer = ExoPlayer.Builder(context)
         .setRenderersFactory(PlaybackRenderersFactory(context).setEnableDecoderFallback(true))
         .setTrackSelector(trackSelector)
-        .setLoadControl(defaultLoadControl())
+        .setLoadControl(AdaptiveLoadControl(context))
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA)
@@ -400,10 +402,22 @@ class PlaybackEngine(
             fields, failure, critical, diagnosticContext)
     }
     private fun elapsed() = SystemClock.elapsedRealtime()
+    @Volatile private var audioOnlyEnabled = false
+    @Volatile private var videoPowerSaveEnabled = false
+    @Volatile private var uiProgressActive = true
+
+    private val batterySaverListener: (String) -> Unit = { key ->
+        if (key == PreferenceKeys.BATTERY_SAVER && pinnedQuality == null) {
+            handler.post { clearVideoConstraints() }
+        }
+    }
+
     private val diagnosticTicker = object : Runnable {
         override fun run() {
-            runCatching { sampleDiagnostics() }
-            if (_snapshot.value.videoId != null) handler.postDelayed(this, 1000)
+            if (!videoPowerSaveEnabled) {
+                runCatching { sampleDiagnostics() }
+            }
+            if (_snapshot.value.videoId != null && !videoPowerSaveEnabled) handler.postDelayed(this, 1000)
         }
     }
     private fun sampleDiagnostics() {
@@ -460,6 +474,10 @@ class PlaybackEngine(
     }
 
     init {
+        trackSelector.parameters = trackSelector.parameters.buildUpon()
+            .setPreferredVideoMimeTypes(*CodecCapabilities.preferredHardwareVideoMimeTypes())
+            .build()
+        prefs.addOnChangedListener(batterySaverListener)
         val telemetry = PlaybackTelemetry()
         player.addAnalyticsListener(telemetry)
         player.addAnalyticsListener(object : AnalyticsListener {
@@ -618,10 +636,19 @@ class PlaybackEngine(
             }
             // Steady playback emits no listener events; without this poll the
             // time bar would freeze between buffering transitions.
-            publish()
-            persistTick++
-            if (persistTick % 4 == 0) persistPosition()
-            handler.postDelayed(this, TICK_MS)
+            if (uiProgressActive) {
+                publish()
+                persistTick++
+                if (persistTick % 4 == 0) persistPosition()
+                handler.postDelayed(this, TICK_MS)
+            } else if (sponsorBlock.currentSegments.isNotEmpty()) {
+                persistTick++
+                if (persistTick % 5 == 0) persistPosition()
+                handler.postDelayed(this, SPONSOR_ONLY_TICK_MS)
+            } else {
+                persistPosition()
+                handler.postDelayed(this, BACKGROUND_PERSIST_TICK_MS)
+            }
         }
     }
 
@@ -957,9 +984,43 @@ class PlaybackEngine(
     }
 
     override fun setAudioOnly(enabled: Boolean) {
+        audioOnlyEnabled = enabled
+        updateVideoTrackEnabled()
+    }
+
+    override fun setVideoPowerSave(enabled: Boolean) {
+        if (videoPowerSaveEnabled == enabled) return
+        videoPowerSaveEnabled = enabled
+        updateVideoTrackEnabled()
+        if (enabled) {
+            handler.removeCallbacks(diagnosticTicker)
+        } else if (_snapshot.value.videoId != null) {
+            handler.removeCallbacks(diagnosticTicker)
+            handler.post(diagnosticTicker)
+        }
+    }
+
+    override fun setUiProgressActive(active: Boolean) {
+        if (uiProgressActive == active) return
+        uiProgressActive = active
+        if (active && activePlayer().isPlaying) {
+            publish()
+            handler.removeCallbacks(ticker)
+            handler.postDelayed(ticker, TICK_MS)
+        }
+    }
+
+    private fun updateVideoTrackEnabled() {
+        val disableVideo = audioOnlyEnabled || videoPowerSaveEnabled
         trackSelector.parameters = trackSelector.parameters.buildUpon()
-            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, enabled)
+            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, disableVideo)
             .build()
+        if (disableVideo) {
+            videoSurface?.let { player.clearVideoSurfaceView(it) }
+            player.setVideoSurface(null)
+        } else {
+            videoSurface?.let { player.setVideoSurfaceView(it) }
+        }
     }
 
     override fun setVideoSurface(surface: SurfaceView?) {
@@ -971,7 +1032,11 @@ class PlaybackEngine(
         videoSurface = surface
         surface?.holder?.addCallback(surfaceLifecycle)
         performance.stabilize(elapsed())
-        player.setVideoSurfaceView(surface)
+        if (audioOnlyEnabled || videoPowerSaveEnabled) {
+            player.setVideoSurface(null)
+        } else {
+            player.setVideoSurfaceView(surface)
+        }
     }
 
     private fun activePlayer(): Player = castPlayer ?: player
@@ -1218,13 +1283,22 @@ class PlaybackEngine(
      * rebuild: a leftover pin from the previous source must not steer the new one.
      */
     private fun clearVideoConstraints() {
-        trackSelector.parameters = trackSelector.parameters.buildUpon()
+        val batterySaver = prefs.isEnabled(PreferenceKeys.BATTERY_SAVER)
+        val builder = trackSelector.parameters.buildUpon()
             // clearVideoSizeConstraints only resets max; min must go back to 0.
             .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-            .clearVideoSizeConstraints()
             .setMinVideoSize(0, 0)
-            .setExceedVideoConstraintsIfNecessary(true)
-            .build()
+            .setPreferredVideoMimeTypes(*CodecCapabilities.preferredHardwareVideoMimeTypes())
+        if (batterySaver) {
+            builder.setMaxVideoSize(1920, 1080)
+                .setMaxVideoFrameRate(30)
+                .setExceedVideoConstraintsIfNecessary(false)
+        } else {
+            builder.clearVideoSizeConstraints()
+                .setMaxVideoFrameRate(Int.MAX_VALUE)
+                .setExceedVideoConstraintsIfNecessary(true)
+        }
+        trackSelector.parameters = builder.build()
     }
 
     /** Height-only pin without an explicit override; the selector adapts within it. */
@@ -2391,7 +2465,9 @@ class PlaybackEngine(
 
     companion object {
         private const val TAG = "PlaybackEngine"
-        private const val TICK_MS = 250L
+        private const val TICK_MS = 500L
+        private const val SPONSOR_ONLY_TICK_MS = 1_000L
+        private const val BACKGROUND_PERSIST_TICK_MS = 5_000L
         private const val CAST_MAX_HEIGHT = 1080
         private val PROGRESS_TTL_MS = TimeUnit.DAYS.toMillis(3)
         private const val KEY_SPEED = "player:speed"
@@ -2411,8 +2487,9 @@ internal fun mediaBufferBudgetBytes(maxHeapBytes: Long): Int =
 
 /** Keep the time windows, but let the byte budget stop high-bitrate read-ahead. */
 @UnstableApi
-internal fun defaultLoadControl(): DefaultLoadControl = DefaultLoadControl.Builder()
-    .setBufferDurationsMs(50_000, 60_000, 500, 4_000)
-    .setTargetBufferBytes(mediaBufferBudgetBytes(Runtime.getRuntime().maxMemory()))
-    .setPrioritizeTimeOverSizeThresholds(false)
-    .build()
+internal fun defaultLoadControl(): DefaultLoadControl = AdaptiveLoadControl.createBufferLoadControl(
+    allocator = androidx.media3.exoplayer.upstream.DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+    minBufferMs = AdaptiveLoadControl.WIFI_MIN_BUFFER_MS,
+    maxBufferMs = AdaptiveLoadControl.WIFI_MAX_BUFFER_MS,
+    targetBufferBytes = mediaBufferBudgetBytes(Runtime.getRuntime().maxMemory()),
+)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">पृष्ठभूमिमा सुन्नुहोस्</string>
     <string name="back_again_to_exit">बाहिर निस्कनको लागि फेरि थिच्नुहोस्</string>
     <string name="navigate_back">फिर्ता</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">जडान छैन। नेटवर्क जाँचेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="signin_error_refused">YouTube ले साइन इन अनुरोध अस्वीकार गर्‍यो। फेरि प्रयास गर्नुहोस्।</string>
     <string name="signin_error_failed">साइन इन गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

@@ -86,4 +86,21 @@ class CodecCapabilitiesTest {
         val pool = StreamSelection.preferPlayable(listOf(av1Pot, vp9))
         assertEquals(listOf(vp9), pool)
     }
+
+    @Test
+    fun softwareDecoderNamesAreDetected() {
+        assertTrue(CodecCapabilities.isSoftwareDecoderName("c2.android.av1.decoder"))
+        assertTrue(CodecCapabilities.isSoftwareDecoderName("c2.android.vp9.decoder"))
+        assertTrue(CodecCapabilities.isSoftwareDecoderName("OMX.google.h264.decoder"))
+        assertTrue(CodecCapabilities.isSoftwareDecoderName("libdav1d"))
+        assertFalse(CodecCapabilities.isSoftwareDecoderName("c2.qti.avc.decoder"))
+        assertFalse(CodecCapabilities.isSoftwareDecoderName("OMX.Exynos.vp9.dec"))
+    }
+
+    @Test
+    fun preferredHardwareVideoMimeTypesNeverIncludeAv1() {
+        val mimes = CodecCapabilities.preferredHardwareVideoMimeTypes()
+        assertTrue(mimes.isNotEmpty())
+        assertFalse(mimes.any { it.equals("video/av01", ignoreCase = true) })
+    }
 }

@@ -37,7 +37,8 @@ import org.koin.compose.koinInject
 internal fun WatchPlayer(modifier: Modifier, onBack: () -> Unit, pip: Boolean = false,
     presentationState: com.hhst.youtubelite.player.PlayerUiState? = null,
     chromeAlpha: () -> Float = { 1f },
-    showPipLoadingIndicator: Boolean = true) {
+    showPipLoadingIndicator: Boolean = true,
+    relatedVideos: List<com.hhst.youtubelite.watch.domain.WatchRelated> = emptyList()) {
     val playerViewModel: PlayerViewModel = koinInject()
     val livePlayerState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val playerState = livePlayerState.withWatchPresentation(presentationState)
@@ -137,6 +138,8 @@ internal fun WatchPlayer(modifier: Modifier, onBack: () -> Unit, pip: Boolean = 
                 chromeAlpha = chromeAlpha,
                 // Only a captured frame of this video can cover its replacement surface.
                 transitionFrame = rememberWatchTransitionFrame(playerState.videoId, handoff?.image, frameReady),
+                relatedVideos = relatedVideos,
+                onSelectRelatedVideo = { related -> playerViewModel.openVideo(related.id) },
             )
         }
     }

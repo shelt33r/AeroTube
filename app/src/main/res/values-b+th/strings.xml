@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">ฟังในพื้นหลัง</string>
     <string name="back_again_to_exit">กดกลับอีกครั้งเพื่อออก</string>
     <string name="navigate_back">กลับ</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">ไม่มีการเชื่อมต่อ โปรดตรวจสอบเครือข่ายแล้วลองอีกครั้ง</string>
     <string name="signin_error_refused">YouTube ปฏิเสธการลงชื่อเข้าใช้ โปรดลองอีกครั้ง</string>
     <string name="signin_error_failed">ลงชื่อเข้าใช้ไม่สำเร็จ โปรดลองอีกครั้ง</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

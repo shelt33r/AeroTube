@@ -74,6 +74,8 @@ interface PlayerPlaybackActions {
     fun onCastDiscovery(enabled: Boolean) {}
     /** Finger up: gesture overlays (edge sliders) clear. */
     fun onGestureEnd()
+    /** Stops UI position polling when controls are hidden or screen is off. */
+    fun onUiProgressActive(active: Boolean) {}
 }
 
 interface PlayerWindowActions {

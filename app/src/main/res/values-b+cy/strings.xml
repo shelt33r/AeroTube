@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Gwrandewch yn y cefndir</string>
     <string name="back_again_to_exit">Pwyswch yn ôl eto i ymadael</string>
     <string name="navigate_back">Yn ôl</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">Dim cysylltiad. Gwiriwch y rhwydwaith a rhowch gynnig arall arni.</string>
     <string name="signin_error_refused">Gwrthododd YouTube y mewngofnodi. Ceisiwch eto.</string>
     <string name="signin_error_failed">Methodd mewngofnodi. Ceisiwch eto.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

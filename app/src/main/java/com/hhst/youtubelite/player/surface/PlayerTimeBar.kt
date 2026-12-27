@@ -54,7 +54,6 @@ fun PlayerTimeBar(
     var dragging by remember { mutableStateOf(false) }
     var dragFraction by remember { mutableFloatStateOf(0f) }
     val timeBarDescription = stringResource(R.string.player_time_bar)
-    val announcedFraction = PlayerUi.progressFraction(positionState.value, durationMs)
 
     Canvas(
         modifier = modifier
@@ -62,7 +61,10 @@ fun PlayerTimeBar(
             .height(PlayerUi.TIME_BAR_HIT_DP.dp)
             .semantics {
                 contentDescription = timeBarDescription
-                progressBarRangeInfo = ProgressBarRangeInfo(announcedFraction, 0f..1f)
+                progressBarRangeInfo = ProgressBarRangeInfo(
+                    PlayerUi.progressFraction(positionState.value, durationMs),
+                    0f..1f,
+                )
                 // TalkBack and switch access adjust the bar through SetProgress; the
                 // seek lands directly, the drag preview stays a pointer-only path.
                 if (durationMs > 0) setProgress { target ->

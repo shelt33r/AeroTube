@@ -528,6 +528,8 @@ class PlayerViewModel(
     }
 
     fun setVideoVisible(visible: Boolean) = engine.setVideoVisible(visible)
+    fun setVideoPowerSave(enabled: Boolean) = engine.setVideoPowerSave(enabled)
+    override fun onUiProgressActive(active: Boolean) = engine.setUiProgressActive(active)
 
     fun onShortsOpened() {
         mediaKind = MediaKind.SHORTS

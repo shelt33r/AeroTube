@@ -55,7 +55,7 @@ class App : Application(), Configuration.Provider {
         }
         // Home card warm-up still prepares the web fallback while browsing. A direct VOD
         // cold-open must not start an unused JS runtime alongside its first media requests.
-        registerActivityLifecycleCallbacks(com.hhst.youtubelite.player.PlaybackLifecycle())
+        com.hhst.youtubelite.player.PlaybackLifecycle.register(this)
         // Publish the persisted appearance before the first activity composes.
         get<com.hhst.youtubelite.extension.ExtensionManager>().let { prefs ->
             com.hhst.youtubelite.ui.theme.AppAppearance.update(prefs.themeMode())

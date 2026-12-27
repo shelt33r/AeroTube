@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Gee ntị n\'azụ</string>
     <string name="back_again_to_exit">Pịa azụ ọzọ ka ịpụ</string>
     <string name="navigate_back">Azụ</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">Enweghị njikọ. Lelee netwọk wee nwaa ọzọ.</string>
     <string name="signin_error_refused">YouTube jụrụ nbanye. Nwaa ọzọ.</string>
     <string name="signin_error_failed">Nbanye agaghị nke ọma. Nwaa ọzọ.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

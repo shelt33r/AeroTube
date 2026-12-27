@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Orqa fonda tinglang</string>
     <string name="back_again_to_exit">Chiqish uchun yana orqaga bosing</string>
     <string name="navigate_back">Orqaga</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">Ulanish yo‘q. Tarmoqni tekshirib, qayta urinib ko‘ring.</string>
     <string name="signin_error_refused">YouTube kirishni rad etdi. Qayta urinib ko‘ring.</string>
     <string name="signin_error_failed">Hisobga kirib bo‘lmadi. Qayta urinib ko‘ring.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

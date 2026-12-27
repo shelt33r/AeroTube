@@ -145,13 +145,26 @@ fun PlayerIconButton(
 }
 
 @Composable
-internal fun PlaybackLoadingIndicator(modifier: Modifier = Modifier, color: Color = Color.White) {
+internal fun PlaybackLoadingIndicator(
+    modifier: Modifier = Modifier,
+    color: Color = Color.White,
+    animate: Boolean = true,
+) {
     val description = stringResource(R.string.a11y_loading)
-    CircularProgressIndicator(
-        color = color,
-        strokeWidth = 3.dp,
-        modifier = modifier.testTag("player-buffering").semantics { contentDescription = description },
-    )
+    if (animate) {
+        CircularProgressIndicator(
+            color = color,
+            strokeWidth = 3.dp,
+            modifier = modifier.testTag("player-buffering").semantics { contentDescription = description },
+        )
+    } else {
+        CircularProgressIndicator(
+            progress = { 0.25f },
+            color = color,
+            strokeWidth = 3.dp,
+            modifier = modifier.testTag("player-buffering").semantics { contentDescription = description },
+        )
+    }
 }
 
 @Composable
@@ -168,6 +181,7 @@ fun TopBar(
     onSubtitleStyle: () -> Unit = {},
     showAuthor: Boolean = true,
     sizing: PlayerUi.ChromeSizing = PlayerUi.CompactChromeSizing,
+    animationsActive: Boolean = true,
 ) {
     Row(
         modifier = modifier.fillMaxWidth().testTag("player-topbar")
@@ -192,7 +206,7 @@ fun TopBar(
                     lineHeight = (sizing.textSp + 8).sp),
                 maxLines = 1,
                 overflow = TextOverflow.Clip,
-                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                modifier = Modifier.basicMarquee(iterations = if (animationsActive) Int.MAX_VALUE else 0),
             )
             state.author?.takeIf { showAuthor }?.let { author ->
                 Text(
@@ -333,6 +347,8 @@ fun BottomBar(
     compact: Boolean = false,
     sizing: PlayerUi.ChromeSizing = PlayerUi.CompactChromeSizing,
     onTrackAnchor: (Int) -> Unit = {},
+    showRelatedButton: Boolean = false,
+    onOpenRelated: () -> Unit = {},
 ) {
     val trackMeasurements = remember { IntArray(2) }
     fun reportTrackAnchor() = onTrackAnchor((trackMeasurements[0] - trackMeasurements[1]).coerceAtLeast(0))
@@ -390,6 +406,15 @@ fun BottomBar(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (state.fullscreen && showRelatedButton) {
+                        PlayerIconButton(
+                            icon = R.drawable.ic_related_videos,
+                            contentDescription = stringResource(R.string.action_related_videos),
+                            onClick = onOpenRelated,
+                            iconSize = sizing.iconDp,
+                            modifier = Modifier.testTag("player-related-button"),
+                        )
+                    }
                     PlayerIconButton(
                         icon = if (state.fullscreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen,
                         contentDescription = stringResource(R.string.action_fullscreen),

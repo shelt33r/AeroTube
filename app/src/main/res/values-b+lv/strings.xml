@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Klausieties fonā</string>
     <string name="back_again_to_exit">Lai izietu, vēlreiz nospiediet atpakaļ</string>
     <string name="navigate_back">Atpakaļ</string>
@@ -727,4 +727,7 @@
     <string name="ui_something_went_wrong_please_try_again">Radās kļūda. Mēģiniet vēlreiz.</string>
     <string name="chat_message_character_limit">Ziņojumā var būt ne vairāk kā %1$d rakstzīmes.</string>
     <string name="playlist_action_entry_limit">Šis atskaņošanas saraksts pārsniedz %1$d ierakstu ierobežojumu; darbība tiks piemērota pirmajiem %2$d ierakstiem.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

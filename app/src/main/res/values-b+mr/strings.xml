@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">पार्श्वभूमीत ऐका</string>
     <string name="back_again_to_exit">बाहेर पडण्यासाठी पुन्हा दाबा</string>
     <string name="navigate_back">मागे</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_refused">YouTube ने साइन इन नाकारले. पुन्हा प्रयत्न करा.</string>
     <string name="signin_error_failed">साइन इन करता आले नाही. पुन्हा प्रयत्न करा.</string>
     <string name="ui_more_info">अधिक माहिती</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

@@ -41,6 +41,8 @@ interface GestureCallbacks {
     fun onFullscreenSwipeRelease(distancePx: Float, velocityPxPerSec: Float): Boolean = false
     /** Finger up: overlays (edge sliders) clear. */
     fun onGestureEnd() {}
+    /** Upward swipe in the bottom area (opens fullscreen related carousel). */
+    fun onBottomSwipeUp() {}
     /** Fullscreen pinch: multiplicative scale factor for this event. */
     fun onZoomScale(factor: Float) {}
     /** Fullscreen two-finger pan, in px. */
@@ -69,13 +71,14 @@ fun Modifier.playerGestures(
     /** Shorts (vertical feed): vertical drag switches video, not brightness/volume. */
     verticalFeed: Boolean = false,
     fullscreenEntry: Boolean = false,
+    bottomSwipeUpEnabled: Boolean = false,
 ): Modifier = composed {
     val tapGuard = remember { TapGuard() }
     val coordinates = remember { GestureCoordinates() }
     val density = LocalDensity.current.density
     this
         .onGloballyPositioned { coordinates.layout = it }
-        .pointerInput(enabled, callbacks, zoomEnabled, restartKey, verticalFeed, fullscreenEntry) {
+        .pointerInput(enabled, callbacks, zoomEnabled, restartKey, verticalFeed, fullscreenEntry, bottomSwipeUpEnabled) {
             if (!enabled) return@pointerInput
             detectTapGestures(
                 onTap = {
@@ -95,9 +98,9 @@ fun Modifier.playerGestures(
                 },
             )
         }
-        .pointerInput(enabled, callbacks, zoomEnabled, restartKey, verticalFeed, fullscreenEntry) {
+        .pointerInput(enabled, callbacks, zoomEnabled, restartKey, verticalFeed, fullscreenEntry, bottomSwipeUpEnabled) {
             if (!enabled) return@pointerInput
-            awaitEachGesture { trackDrag(callbacks, zoneEnabled, tapGuard, zoomEnabled, verticalFeed, fullscreenEntry, density, coordinates::toWindow) }
+            awaitEachGesture { trackDrag(callbacks, zoneEnabled, tapGuard, zoomEnabled, verticalFeed, fullscreenEntry, bottomSwipeUpEnabled, density, coordinates::toWindow) }
         }
 }
 
@@ -115,6 +118,7 @@ private suspend fun AwaitPointerEventScope.trackDrag(
     zoomEnabled: Boolean,
     verticalFeed: Boolean,
     fullscreenEntry: Boolean,
+    bottomSwipeUpEnabled: Boolean,
     density: Float,
     toWindow: (Offset) -> Offset,
 ) {
@@ -278,6 +282,11 @@ private suspend fun AwaitPointerEventScope.trackDrag(
         }
         dragMode == GestureMath.DragMode.SEEK ->
             callbacks.onSeekCommit(GestureMath.seekOffsetMs(totalDx, width))
+        bottomSwipeUpEnabled && start.y >= height * 0.65f &&
+            totalDy < 0f && abs(totalDy) > abs(totalDx) &&
+            abs(totalDy) >= 48f * density -> {
+            callbacks.onBottomSwipeUp()
+        }
         // Fullscreen swipe (or Shorts feed switch) for center-zone / feed vertical drags.
         // A disabled brightness/volume zone must not re-route into fullscreen; a feed still switches video.
         dragMode == GestureMath.DragMode.NONE && rawMode == GestureMath.DragMode.NONE &&

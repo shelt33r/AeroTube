@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">バックグラウンドで聴く</string>
     <string name="back_again_to_exit">もう一度戻ると終了します</string>
     <string name="navigate_back">戻る</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">接続されていません。ネットワークを確認してもう一度お試しください。</string>
     <string name="signin_error_refused">YouTube がログインを拒否しました。もう一度お試しください。</string>
     <string name="signin_error_failed">ログインできませんでした。もう一度お試しください。</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>

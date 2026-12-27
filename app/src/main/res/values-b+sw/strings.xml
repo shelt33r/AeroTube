@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Litube</string>
+    <string name="app_name">AeroTube</string>
     <string name="player_audio_only">Sikiliza chinichini</string>
     <string name="back_again_to_exit">Bonyeza nyuma tena ili kuondoka</string>
     <string name="navigate_back">Nyuma</string>
@@ -727,4 +727,7 @@
     <string name="signin_error_connection">Hakuna muunganisho. Kagua mtandao kisha ujaribu tena.</string>
     <string name="signin_error_refused">YouTube imekataa ombi la kuingia. Jaribu tena.</string>
     <string name="signin_error_failed">Imeshindikana kuingia. Jaribu tena.</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
+    <string name="action_related_videos">Related videos</string>
 </resources>
