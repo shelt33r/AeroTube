@@ -1,4 +1,4 @@
-- Replace web-based browsing with native Android screens.
-- Switch to MediaServiceCore as the media engine.
-- Improve playback, live chat, casting and downloads.
-- Sign in again using a sign-in code. Settings from previous versions will not be retained.
+- AeroTube v4.0.0 built on native Android screens and MediaServiceCore
+- Background and screen-off video track disable for lower battery drain
+- Hardware codec priority (H.264/VP9/HEVC) and software AV1 blocking
+- Network-aware adaptive buffering, Battery Saver mode, and fullscreen related videos carousel

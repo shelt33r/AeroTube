@@ -1,9 +1,21 @@
-An unofficial, open-source YouTube client for Android.
+AeroTube is an open-source, battery-efficient YouTube client for Android built with Kotlin, Jetpack Compose, Media3, and MediaServiceCore. It is an independent fork of Litube focused on lower power consumption, adaptive buffering, and smoother fullscreen navigation.
 
-<b>Features</b>
-* <b>Browse YouTube.</b> Explore your home feed, search for videos, and browse channels, playlists, Shorts, and your library.
-* <b>Play your way.</b> Enjoy ad-free playback with controls for video quality, speed, subtitles, and audio tracks. Keep listening in the background, use picture-in-picture or the mini-player, or cast to another device.
-* <b>Download for later.</b> Save videos, audio, subtitles, or entire playlists. Choose the quality and language, and pause or resume downloads as needed.
-* <b>Keep things organized.</b> Build queues with shuffle, repeat, and autoplay. Watch history and Watch later are available even when you're signed out.
-* <b>Multiple accounts, all in one.</b> Easily switch between your anonymous account and multiple signed-in accounts.
-* <b>Make it yours.</b> Customize SponsorBlock, playback gestures, themes, and language. Enable DeArrow for alternative titles and thumbnails.
+Battery-Drain Optimizations
+- Background and screen-off video disable: immediately turns off the video track and detaches the video surface on screen-off or background audio playback
+- Hardware video codec priority: prioritizes hardware-accelerated H.264/AVC, VP9, and H.265/HEVC decoders and blocks software AV1 decoding to avoid overheating
+- Network-aware adaptive buffering: larger buffers on Wi-Fi (25s to 60s) for fewer radio wakeups, compact streaming buffers on mobile data (8s to 20s)
+- Optional Battery Saver mode capping playback resolution at 1080p30 or 720p
+- Isolated Compose UI scopes with 500 ms throttled ticks that stop automatically when controls are hidden or the app is backgrounded
+
+Fullscreen Related Videos Carousel
+- Open related videos directly in landscape fullscreen via the bottom bar button or swipe-up gesture
+- Smooth spring-animated translucent carousel with 16:9 thumbnails, durations, titles, and channel names
+- Seamlessly switch videos without leaving fullscreen
+
+Full YouTube Experience
+- Ad-free playback with controls for quality, speed, subtitles, and audio tracks
+- Background playback, Picture-in-Picture, mini-player, and casting support
+- Download videos, audio, subtitles, or playlists with pause and resume
+- SponsorBlock, DeArrow, queues with shuffle and repeat, Watch history, and multiple or anonymous accounts
+- Uses its own application ID so it installs side by side with Litube
+- Open-source under GPL-3.0

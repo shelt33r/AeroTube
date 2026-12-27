@@ -1,0 +1,4 @@
+- Initial v1.0.0 release of AeroTube for Android
+- Open-source YouTube client with background playback, PiP, downloads, SponsorBlock, and DeArrow
+- Battery optimizations: screen-off video disable, hardware codec priority, and adaptive buffering
+- Fullscreen related videos carousel and side-by-side installation with Litube
