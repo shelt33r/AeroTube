@@ -702,13 +702,16 @@ private fun rememberGestureCallbacks(
     onBottomSwipeUp: () -> Unit = {},
 ): GestureCallbacks {
     val haptic = com.hhst.youtubelite.ui.design.rememberHapticAction(com.hhst.youtubelite.core.HapticsController.Event.GESTURE_THRESHOLD)
-    return remember(callbacks, locked, fullscreen, zoom, fullscreenSwipe, haptic, onBottomSwipeUp) {
+    val latestBottomSwipeUp = androidx.compose.runtime.rememberUpdatedState(onBottomSwipeUp)
+    return remember(callbacks, locked, fullscreen, zoom, fullscreenSwipe, haptic) {
     if (locked) {
         object : GestureCallbacks {
             override fun onTap() = Unit
         }
     } else {
-        ForwardingGestures(callbacks, fullscreen, zoom, fullscreenSwipe, haptic, onBottomSwipeUp)
+        ForwardingGestures(callbacks, fullscreen, zoom, fullscreenSwipe, haptic) {
+            latestBottomSwipeUp.value()
+        }
     }
 }
 }

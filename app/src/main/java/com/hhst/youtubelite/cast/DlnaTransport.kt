@@ -37,6 +37,8 @@ internal class DlnaTransport(private val client: OkHttpClient) {
         val (status, bytes) = read(request, "description")
         return try {
             DlnaDescription.parse(bytes, location)
+        } catch (c: CancellationException) {
+            throw c
         } catch (error: Exception) {
             throw DlnaRequestException("description", location, status,
                 detail = "parse ${error.message ?: error.javaClass.simpleName}").also { it.initCause(error) }
@@ -196,6 +198,8 @@ internal class DlnaTransport(private val client: OkHttpClient) {
         val (status, bytes) = read(request, name)
         return try {
             DlnaDescription.values(bytes)
+        } catch (c: CancellationException) {
+            throw c
         } catch (error: Exception) {
             throw DlnaRequestException(name, request.url, status,
                 detail = "parse ${error.message ?: error.javaClass.simpleName}").also { it.initCause(error) }

@@ -70,15 +70,27 @@ class ShortsMediaPreloader(
 
     override fun preload(videoId: String?) {
         val id = videoId?.let(VideoId::parse) ?: run { cancel(); return }
+        preloadQueue(listOf(id))
+    }
+
+    override fun preloadQueue(videoIds: List<String>) {
+        val ids = videoIds.mapNotNull(VideoId::parse).distinct().take(MAX_QUEUE_PRELOAD)
+        val primary = ids.firstOrNull() ?: run { cancel(); return }
         synchronized(lock) {
-            if (id == target && (job?.isActive == true || warmed[id]?.let { it > 0 } == true)) return
-            if (target != null && target != id) AppLog.detail(
+            if (primary == target && (job?.isActive == true || warmed[primary]?.let { it > 0 } == true)) return
+            if (target != null && target != primary) AppLog.detail(
                 AppLog.Category.PLAYER, "shorts_prefetch_retarget",
-                mapOf("video_id" to id, "superseded" to true))
+                mapOf("video_id" to primary, "superseded" to true))
             job?.cancel()
-            target = id
-            val demand = demandFor(id)
-            job = scope.launch { run(id, demand) }
+            target = primary
+            val queue = ids.map { it to demandFor(it) }
+            job = scope.launch {
+                for ((id, demand) in queue) {
+                    val alreadyWarmed = synchronized(lock) { (warmed[id] ?: 0L) > 0L }
+                    if (alreadyWarmed) continue
+                    run(id, demand)
+                }
+            }
         }
     }
 
@@ -365,20 +377,21 @@ class ShortsMediaPreloader(
     }
 
     companion object {
-        /** Sized to cover the first rendered frames, not a fixed slice of media at any quality. */
-        const val HEAD_SECONDS = 2
+        /** Sized to cover the first several seconds so swiping lands on warm bytes. */
+        const val HEAD_SECONDS = 5
         /** Warming is time-bounded: a byte budget cannot fit every link speed, so the budget is how long warming may own the pipe. */
-        const val WARM_TIME_MS = 2000L
+        const val WARM_TIME_MS = 4000L
         /** Playlist documents are not optional, so they get a wider bound than the media bytes. */
         const val PLAYLIST_TIME_MS = 4000L
-        const val TOTAL_BUDGET_BYTES = 4L * 1024 * 1024
-        const val PER_FORMAT_BUDGET_BYTES = 2L * 1024 * 1024
+        const val TOTAL_BUDGET_BYTES = 6L * 1024 * 1024
+        const val PER_FORMAT_BUDGET_BYTES = 3L * 1024 * 1024
         /** Check the time budget and foreground handover after each read on the same connection. */
         const val PREFETCH_READ_BYTES = 32 * 1024
         const val DEFAULT_MEDIA_BYTES = 256L * 1024
         const val PLAYLIST_LIMIT_BYTES = com.hhst.youtubelite.player.datasource.VodManifestCache.MAX_DOCUMENT_BYTES
-        const val HLS_MAX_SEGMENTS = 2
+        const val HLS_MAX_SEGMENTS = 3
         const val MAX_WARMED = 8
+        private const val MAX_QUEUE_PRELOAD = 2
 
         /** Mirrors the resolver's startup pick over HLS variants. */
         internal fun pickHlsVariant(

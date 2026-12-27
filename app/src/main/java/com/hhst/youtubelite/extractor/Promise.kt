@@ -1,5 +1,6 @@
 package com.hhst.youtubelite.extractor
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,9 @@ class Promise<T>(
         scope.launch {
             try {
                 work(this@Promise)
+            } catch (c: CancellationException) {
+                failure.compareAndSet(null, c)
+                throw c
             } catch (t: Throwable) {
                 failure.compareAndSet(null, t)
             }

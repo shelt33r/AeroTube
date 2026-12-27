@@ -4,8 +4,10 @@ import android.os.SystemClock
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.Modifier
@@ -50,6 +52,7 @@ interface GestureCallbacks {
 }
 
 private const val LONG_PRESS_MS = 400L
+private const val DOUBLE_TAP_WAIT_MS = 180L
 
 /** Shared by the tap and drag handlers of one [playerGestures] modifier. */
 private class TapGuard {
@@ -76,31 +79,56 @@ fun Modifier.playerGestures(
     val tapGuard = remember { TapGuard() }
     val coordinates = remember { GestureCoordinates() }
     val density = LocalDensity.current.density
+    val latestCallbacks by rememberUpdatedState(callbacks)
+    val latestZoneEnabled by rememberUpdatedState(zoneEnabled)
+    val latestBottomSwipeUpEnabled by rememberUpdatedState(bottomSwipeUpEnabled)
     this
         .onGloballyPositioned { coordinates.layout = it }
-        .pointerInput(enabled, callbacks, zoomEnabled, restartKey, verticalFeed, fullscreenEntry, bottomSwipeUpEnabled) {
+        .pointerInput(enabled, zoomEnabled, restartKey, verticalFeed, fullscreenEntry) {
             if (!enabled) return@pointerInput
-            detectTapGestures(
-                onTap = {
-                    if (SystemClock.uptimeMillis() < tapGuard.suppressUntil) return@detectTapGestures
-                    if (zoneEnabled(GestureMath.GestureZone.TAP)) callbacks.onTap()
-                },
-                onDoubleTap = { offset ->
-                    if (SystemClock.uptimeMillis() < tapGuard.suppressUntil) return@detectTapGestures
-                    if (!zoneEnabled(GestureMath.GestureZone.DOUBLE_TAP)) return@detectTapGestures
-                    when (GestureMath.doubleTapZone(offset.x, size.width.toFloat())) {
-                        GestureMath.DoubleTapZone.LEFT ->
-                            callbacks.onDoubleTapSeek(-GestureMath.DOUBLE_TAP_SEEK_MS)
-                        GestureMath.DoubleTapZone.RIGHT ->
-                            callbacks.onDoubleTapSeek(GestureMath.DOUBLE_TAP_SEEK_MS)
-                        GestureMath.DoubleTapZone.CENTER -> callbacks.onDoubleTapCenter()
-                    }
-                },
-            )
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = true)
+                val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                if (SystemClock.uptimeMillis() < tapGuard.suppressUntil) return@awaitEachGesture
+                val zoneFn = latestZoneEnabled
+                val cb = latestCallbacks
+                if (!zoneFn(GestureMath.GestureZone.DOUBLE_TAP)) {
+                    if (zoneFn(GestureMath.GestureZone.TAP)) cb.onTap()
+                    return@awaitEachGesture
+                }
+                val secondDown = withTimeoutOrNull(DOUBLE_TAP_WAIT_MS) {
+                    awaitFirstDown(requireUnconsumed = true)
+                }
+                if (secondDown == null) {
+                    if (zoneFn(GestureMath.GestureZone.TAP)) cb.onTap()
+                    return@awaitEachGesture
+                }
+                val secondUp = waitForUpOrCancellation() ?: return@awaitEachGesture
+                if (SystemClock.uptimeMillis() < tapGuard.suppressUntil) return@awaitEachGesture
+                when (GestureMath.doubleTapZone(secondUp.position.x, size.width.toFloat())) {
+                    GestureMath.DoubleTapZone.LEFT ->
+                        cb.onDoubleTapSeek(-GestureMath.DOUBLE_TAP_SEEK_MS)
+                    GestureMath.DoubleTapZone.RIGHT ->
+                        cb.onDoubleTapSeek(GestureMath.DOUBLE_TAP_SEEK_MS)
+                    GestureMath.DoubleTapZone.CENTER -> cb.onDoubleTapCenter()
+                }
+            }
         }
-        .pointerInput(enabled, callbacks, zoomEnabled, restartKey, verticalFeed, fullscreenEntry, bottomSwipeUpEnabled) {
+        .pointerInput(enabled, zoomEnabled, restartKey, verticalFeed, fullscreenEntry) {
             if (!enabled) return@pointerInput
-            awaitEachGesture { trackDrag(callbacks, zoneEnabled, tapGuard, zoomEnabled, verticalFeed, fullscreenEntry, bottomSwipeUpEnabled, density, coordinates::toWindow) }
+            awaitEachGesture {
+                trackDrag(
+                    callbacks = latestCallbacks,
+                    zoneEnabled = { latestZoneEnabled(it) },
+                    tapGuard = tapGuard,
+                    zoomEnabled = zoomEnabled,
+                    verticalFeed = verticalFeed,
+                    fullscreenEntry = fullscreenEntry,
+                    bottomSwipeUpEnabled = { latestBottomSwipeUpEnabled },
+                    density = density,
+                    toWindow = coordinates::toWindow,
+                )
+            }
         }
 }
 
@@ -118,7 +146,7 @@ private suspend fun AwaitPointerEventScope.trackDrag(
     zoomEnabled: Boolean,
     verticalFeed: Boolean,
     fullscreenEntry: Boolean,
-    bottomSwipeUpEnabled: Boolean,
+    bottomSwipeUpEnabled: () -> Boolean,
     density: Float,
     toWindow: (Offset) -> Offset,
 ) {
@@ -139,6 +167,7 @@ private suspend fun AwaitPointerEventScope.trackDrag(
     var rawMode = GestureMath.DragMode.NONE
     /** True once slop was crossed, even if the zone resolved to NONE. */
     var dragResolved = false
+    var bottomSwipeActive = false
     var totalDx = 0f
     var totalDy = 0f
     var zooming = false
@@ -240,6 +269,13 @@ private suspend fun AwaitPointerEventScope.trackDrag(
         if (!dragResolved && dragMode == GestureMath.DragMode.NONE) {
             if (max(abs(totalDx), abs(totalDy)) > slop) {
                 if (change.isConsumed) return // a child owns this drag
+                if (bottomSwipeUpEnabled() && start.y >= height * 0.65f &&
+                    totalDy < 0f && abs(totalDy) > abs(totalDx)) {
+                    dragResolved = true
+                    bottomSwipeActive = true
+                    change.consume()
+                    continue
+                }
                 dragResolved = true
                 rawMode = GestureMath.resolveDragMode(totalDx, totalDy, start.x, width, verticalFeed,
                     fullscreenEntry && zoneEnabled(GestureMath.GestureZone.FULLSCREEN_SWIPE))
@@ -259,6 +295,10 @@ private suspend fun AwaitPointerEventScope.trackDrag(
             continue
         }
 
+        if (bottomSwipeActive) {
+            change.consume()
+            continue
+        }
         when (dragMode) {
             GestureMath.DragMode.SEEK ->
                 callbacks.onSeekPreview(GestureMath.seekOffsetMs(totalDx, width))
@@ -282,10 +322,11 @@ private suspend fun AwaitPointerEventScope.trackDrag(
         }
         dragMode == GestureMath.DragMode.SEEK ->
             callbacks.onSeekCommit(GestureMath.seekOffsetMs(totalDx, width))
-        bottomSwipeUpEnabled && start.y >= height * 0.65f &&
-            totalDy < 0f && abs(totalDy) > abs(totalDx) &&
-            abs(totalDy) >= 48f * density -> {
-            callbacks.onBottomSwipeUp()
+        bottomSwipeActive -> {
+            if (totalDy < 0f && abs(totalDy) >= 40f * density) {
+                tapGuard.suppressUntil = SystemClock.uptimeMillis() + GestureMath.TAP_SUPPRESS_MS
+                callbacks.onBottomSwipeUp()
+            }
         }
         // Fullscreen swipe (or Shorts feed switch) for center-zone / feed vertical drags.
         // A disabled brightness/volume zone must not re-route into fullscreen; a feed still switches video.

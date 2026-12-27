@@ -18,6 +18,7 @@ object CodecCapabilities {
 
     private val cache = HashMap<String, List<Decoder>?>()
     private var testDecoders: Map<String, List<Decoder>?>? = null
+    @Volatile private var preferredHardwareMimesCache: Array<String>? = null
 
     private val SOFTWARE_DECODER_MARKERS = listOf(
         "c2.android.",
@@ -37,6 +38,7 @@ object CodecCapabilities {
      * AV1 is intentionally excluded from preferred MIME types to avoid CPU/battery drain.
      */
     fun preferredHardwareVideoMimeTypes(): Array<String> {
+        preferredHardwareMimesCache?.let { return it.copyOf() }
         val candidates = listOf(
             MimeTypes.VIDEO_H264,
             MimeTypes.VIDEO_VP9,
@@ -58,11 +60,13 @@ object CodecCapabilities {
                 }
             }
         }.getOrNull().orEmpty()
-        return if (hardwareSupported.isNotEmpty()) {
+        val resolved = if (hardwareSupported.isNotEmpty()) {
             hardwareSupported.toTypedArray()
         } else {
             arrayOf(MimeTypes.VIDEO_H264, MimeTypes.VIDEO_VP9)
         }
+        preferredHardwareMimesCache = resolved
+        return resolved.copyOf()
     }
 
     fun isDecodable(format: Format): Boolean {
@@ -121,5 +125,6 @@ object CodecCapabilities {
     fun resetForTest() {
         cache.clear()
         testDecoders = null
+        preferredHardwareMimesCache = null
     }
 }

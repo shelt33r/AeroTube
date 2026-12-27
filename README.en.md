@@ -1,7 +1,8 @@
 [Русский](README.md) | **English**
 
 <div align="center">
-  <h1><img src=".github/assets/icon.png" alt="AeroTube icon" width="96" height="96"><br>AeroTube</h1>
+  <h1>AeroTube</h1>
+  <p><img src=".github/assets/header.png" alt="AeroTube"></p>
   <p>An open-source, battery-efficient YouTube client for Android built with Kotlin, Jetpack Compose, Media3, and MediaServiceCore.</p>
 
   <p>

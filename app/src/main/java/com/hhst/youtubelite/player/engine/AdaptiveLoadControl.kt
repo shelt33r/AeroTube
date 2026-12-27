@@ -38,6 +38,20 @@ internal class AdaptiveLoadControl(
         maxBufferMs = MOBILE_MAX_BUFFER_MS,
         targetBufferBytes = targetBufferBytes,
     )
+    private val shortsControl: DefaultLoadControl = DefaultLoadControl.Builder()
+        .setAllocator(allocator)
+        .setBufferDurationsMs(
+            SHORTS_MIN_BUFFER_MS,
+            SHORTS_MAX_BUFFER_MS,
+            SHORTS_BUFFER_FOR_PLAYBACK_MS,
+            SHORTS_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+        )
+        .setTargetBufferBytes(targetBufferBytes)
+        .setPrioritizeTimeOverSizeThresholds(false)
+        .build()
+
+    @Volatile
+    var shortsMode: Boolean = false
 
     private val connectivityManager: ConnectivityManager? = if (isUnmeteredProvider == null) {
         runCatching {
@@ -65,6 +79,7 @@ internal class AdaptiveLoadControl(
     }
 
     private fun activeControl(): DefaultLoadControl {
+        if (shortsMode) return shortsControl
         val useWifi = isUnmeteredProvider?.invoke() ?: unmetered
         return if (useWifi) wifiControl else mobileControl
     }
@@ -72,6 +87,7 @@ internal class AdaptiveLoadControl(
     override fun onPrepared(playerId: PlayerId) {
         wifiControl.onPrepared(playerId)
         mobileControl.onPrepared(playerId)
+        shortsControl.onPrepared(playerId)
     }
 
     override fun onTracksSelected(
@@ -81,11 +97,13 @@ internal class AdaptiveLoadControl(
     ) {
         wifiControl.onTracksSelected(parameters, trackGroups, trackSelections)
         mobileControl.onTracksSelected(parameters, trackGroups, trackSelections)
+        shortsControl.onTracksSelected(parameters, trackGroups, trackSelections)
     }
 
     override fun onStopped(playerId: PlayerId) {
         wifiControl.onStopped(playerId)
         mobileControl.onStopped(playerId)
+        shortsControl.onStopped(playerId)
     }
 
     override fun onReleased(playerId: PlayerId) {
@@ -94,6 +112,7 @@ internal class AdaptiveLoadControl(
         }
         wifiControl.onReleased(playerId)
         mobileControl.onReleased(playerId)
+        shortsControl.onReleased(playerId)
     }
 
     override fun getAllocator(playerId: PlayerId): Allocator = allocator
@@ -115,6 +134,10 @@ internal class AdaptiveLoadControl(
         const val WIFI_MAX_BUFFER_MS = 60_000
         const val MOBILE_MIN_BUFFER_MS = 8_000
         const val MOBILE_MAX_BUFFER_MS = 20_000
+        const val SHORTS_MIN_BUFFER_MS = 4_000
+        const val SHORTS_MAX_BUFFER_MS = 15_000
+        const val SHORTS_BUFFER_FOR_PLAYBACK_MS = 250
+        const val SHORTS_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS = 500
 
         private fun readUnmetered(cm: ConnectivityManager?): Boolean = runCatching {
             val active = cm?.activeNetwork ?: return@runCatching false

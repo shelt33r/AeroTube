@@ -329,15 +329,14 @@ class WatchActivity : com.hhst.youtubelite.player.PlaybackActivity(), com.hhst.y
                 if (savedInstanceState == null) intent.startSecondsExtra() else null)
             lifecycleScope.launch {
                 repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    // Let initial media IO settle before optional page/comments/vote reads.
-                    // A terminal error releases data immediately; automatic recovery stays loading.
-                    // Stalls retain the bounded wait, and explicit page actions can start sooner.
-                    kotlinx.coroutines.withTimeoutOrNull(3_000) {
+                    // Load description, channel info, and related videos immediately in parallel
+                    // with video preparation instead of waiting up to 3 s for firstFrameRendered.
+                    watchViewModel.startLoading()
+                    kotlinx.coroutines.withTimeoutOrNull(1_000) {
                         playerViewModel.uiState.first {
                             it.videoId == videoId && (it.firstFrameRendered || it.error != null && !it.loading)
                         }
                     }
-                    watchViewModel.startLoading()
                     commentsViewModel.startLoading()
                     kotlinx.coroutines.awaitCancellation()
                 }

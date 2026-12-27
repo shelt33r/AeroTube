@@ -265,11 +265,12 @@ class PlaybackEngine(
 
     private val appContext = context.applicationContext
     private val trackSelector = DefaultTrackSelector(context)
+    private val loadControl = AdaptiveLoadControl(context)
 
     private val player: ExoPlayer = ExoPlayer.Builder(context)
         .setRenderersFactory(PlaybackRenderersFactory(context).setEnableDecoderFallback(true))
         .setTrackSelector(trackSelector)
-        .setLoadControl(AdaptiveLoadControl(context))
+        .setLoadControl(loadControl)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA)
@@ -1190,6 +1191,7 @@ class PlaybackEngine(
     override fun setShortsMode(enabled: Boolean) {
         if (shortsMode == enabled) return
         shortsMode = enabled
+        loadControl.shortsMode = enabled
         val mode = rememberedLoopMode()
         player.repeatMode = mode.repeatMode
         castPlayer?.repeatMode = mode.repeatMode

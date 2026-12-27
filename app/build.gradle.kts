@@ -36,17 +36,11 @@ android {
         versionName = "4.0.0"
         buildConfigField("String", "DIAGNOSTIC_BUILD_ID", "\"$diagnosticBuildId\"")
         buildConfigField("String", "DIAGNOSTIC_DEPENDENCIES", "\"Media3=${libs.versions.media3.get()};OkHttp=${libs.versions.okhttp.get()};kotlinx-serialization=${libs.versions.kotlinxSerialization.get()};UPnPCast=${libs.versions.upnpcast.get()};MSC=${libs.versions.msc.get()}\"")
-        testInstrumentationRunner = "com.hhst.youtubelite.ContentTestRunner"
     }
 
     // Keep resource qualifiers aligned with AppLocale.OPTIONS and locales_config.xml.
     androidResources {
-        localeFilters += setOf(
-            "en", "zh", "zh-rTW", "ar", "be", "bg", "bn", "bs", "cs", "da", "de", "el", "es", "fa", "fi",
-            "fil", "fr", "gu", "hi", "hr", "hu", "in", "iw", "it", "ja", "kn", "ko", "ml", "mr",
-            "ms", "nb", "nl", "pa", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "ta", "te",
-            "th", "tr", "uk", "ur", "vi",
-        )
+        localeFilters += setOf("en", "ru")
     }
 
     buildTypes {
@@ -73,13 +67,6 @@ android {
         }
     }
 
-    testBuildType = providers.gradleProperty("androidTestBuildType").orElse("debug").get()
-    if (testBuildType == "minifiedDebug") {
-        defaultConfig.testInstrumentationRunner = "com.hhst.youtubelite.player.sponsor.R8VerificationRunner"
-        // Release-like verification must not depend on debug-only test activities.
-        sourceSets.getByName("androidTest").java.setSrcDirs(listOf("src/r8AndroidTest/java"))
-    }
-
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
@@ -93,7 +80,11 @@ android {
 
     packaging {
         resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += listOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "META-INF/*.kotlin_module",
+                "DebugProbesKt.bin"
+            )
         }
     }
 
@@ -211,24 +202,12 @@ dependencies {
     implementation(libs.nanohttpd)
     implementation(libs.upnpcast)
 
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.leakcanary.android)
-    add("minifiedDebugImplementation", libs.androidx.compose.ui.test.manifest)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.okhttp.mockwebserver)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    androidTestImplementation(libs.androidx.test.ext.junit)
-    androidTestImplementation(libs.androidx.test.runner)
-    androidTestImplementation(libs.androidx.test.core.ktx)
-    androidTestImplementation(libs.androidx.test.rules)
-    androidTestImplementation(libs.junit)
-    androidTestImplementation(libs.koin.test)
-    androidTestImplementation(libs.okhttp.mockwebserver)
-    androidTestImplementation(libs.kotlinx.coroutines.test)
     coreLibraryDesugaring(libs.desugar.jdk.libs.nio)
 }

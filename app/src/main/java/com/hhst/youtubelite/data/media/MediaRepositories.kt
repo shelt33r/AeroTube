@@ -33,19 +33,23 @@ class MediaWatchRepository(private val client: MediaClient,
         // TV music metadata omits publication dates, and its player response may be
         // partial. Supplement display fields from public WEB metadata, retaining the
         // signed-in tracking identity used by playback/reporting.
-        val details = if (page.third && (page.first.published.isNullOrBlank() && initialDetails?.published.isNullOrBlank() ||
-            page.first.author.isNullOrBlank() && initialDetails?.author.isNullOrBlank())) {
+        val missingDisplay =
+            (page.first.published.isNullOrBlank() && initialDetails?.published.isNullOrBlank()) ||
+            (page.first.author.isNullOrBlank() && initialDetails?.author.isNullOrBlank()) ||
+            (page.first.description.isNullOrBlank() && initialDetails?.description.isNullOrBlank())
+        val details = if (page.third && missingDisplay) {
             val supplement = try { client.read { context, http ->
                 if (context.generation != page.second) throw kotlinx.coroutines.CancellationException("Session changed")
                 loadPlayerDetails(videoId, context.anonymous(), http).value
             } } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (_: Exception) { null }
-            initialDetails?.copy(title = initialDetails.title ?: supplement?.title,
-                author = initialDetails.author ?: supplement?.author,
-                channelId = initialDetails.channelId ?: supplement?.channelId,
-                description = initialDetails.description ?: supplement?.description,
-                published = initialDetails.published ?: supplement?.published)
-                ?: supplement?.copy(tracking = null)
+            initialDetails?.copy(
+                title = initialDetails.title?.takeIf { it.isNotBlank() } ?: supplement?.title,
+                author = initialDetails.author?.takeIf { it.isNotBlank() } ?: supplement?.author,
+                channelId = initialDetails.channelId?.takeIf { it.isNotBlank() } ?: supplement?.channelId,
+                description = initialDetails.description?.takeIf { it.isNotBlank() } ?: supplement?.description,
+                published = initialDetails.published?.takeIf { it.isNotBlank() } ?: supplement?.published,
+            ) ?: supplement?.copy(tracking = null)
         } else initialDetails
         val result = page.first.toAppWatchPage(videoId, details, page.second, page.third)
         // Signed-in TV /next omits liveChatRenderer even when the stream has an

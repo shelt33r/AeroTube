@@ -250,7 +250,10 @@ class ShortsViewModel(
         val id = readyItemId?.takeIf { it == state.currentItemId } ?: return
         val items = (state.content as? ShortsContent.Ready)?.page?.items ?: return
         val index = items.indexOfFirst { it.id == id }
-        if (index >= 0) items.getOrNull(index + 1)?.id?.let { preloader?.preload(it) }
+        if (index >= 0) {
+            preloader?.preloadQueue(items.drop(index + 1).take(2).map { it.id })
+            if (index >= items.size - 3) loadMore()
+        }
         if (index < 0) return
         val request = generation
         // Only after a real frame: two bounded metadata reads overlap the current

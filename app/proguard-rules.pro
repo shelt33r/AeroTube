@@ -35,7 +35,6 @@
 -keep class com.hhst.youtubelite.downloader.core.DownloadConfig { <init>(...); <fields>; }
 -keep class com.hhst.youtubelite.downloader.core.EnqueueResult { <init>(...); <fields>; }
 -keep class com.hhst.youtubelite.downloader.core.TaskRef { <init>(...); <fields>; }
--keep class com.hhst.youtubelite.core.MmkvJsonCache$Entry { <init>(...); <fields>; }
 -keep class com.hhst.youtubelite.home.domain.FeedItem$Video { <init>(...); <fields>; }
 
 -keep class com.hhst.youtubelite.downloader.engine.DownloadTransferWorker { *; }

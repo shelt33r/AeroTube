@@ -440,20 +440,32 @@ private fun WatchMetadata(video: WatchVideo, state: WatchUiState, onAction: (Wat
             Column(
                 Modifier.padding(start = 13.dp, end = 13.dp, top = 12.dp, bottom = 5.dp),
             ) {
-                WatchTitle(rememberDeArrowTitle(video.id, video.title))
-                Spacer(Modifier.height(6.dp))
-                WatchMetaRow(video, state, onAction)
+                Column(
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onAction(WatchAction.ToggleDescription) },
+                ) {
+                    WatchTitle(rememberDeArrowTitle(video.id, video.title))
+                    Spacer(Modifier.height(6.dp))
+                    WatchMetaRow(video, state, onAction)
+                }
                 androidx.compose.animation.AnimatedVisibility(state.descriptionExpanded,
                     enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(motionDuration(AppMotion.ExpandMs, motionScale))),
                     exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(motionDuration(AppMotion.CollapseMs, motionScale)))) {
-                    Column {
-                    Spacer(Modifier.height(12.dp))
-                    WatchDescription(
-                        video.description,
-                        onTimestamp = { onAction(WatchAction.SeekToTimestamp(it)) },
-                        onLink = { onAction(WatchAction.OpenDescriptionLink(it)) },
-                        modifier = Modifier.fillMaxWidth().testTag("watch-description"),
-                    )
+                    val descriptionText = video.description.ifBlank {
+                        listOf(video.views, video.age).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { video.title }
+                    }
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .padding(top = 12.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(DesignTokens.Surface)
+                            .padding(12.dp),
+                    ) {
+                        WatchDescription(
+                            descriptionText,
+                            onTimestamp = { onAction(WatchAction.SeekToTimestamp(it)) },
+                            onLink = { onAction(WatchAction.OpenDescriptionLink(it)) },
+                            modifier = Modifier.fillMaxWidth().testTag("watch-description"),
+                        )
                     }
                 }
             }
@@ -467,37 +479,37 @@ private fun WatchMetadata(video: WatchVideo, state: WatchUiState, onAction: (Wat
 private fun WatchTitle(title: String) {
     BasicText(
         title,
-        Modifier.fillMaxWidth().testTag("watch-title")
-            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithCache {
-            val fade = Brush.horizontalGradient(0.9f to Color.Black, 1f to Color.Transparent)
-            onDrawWithContent {
-                drawContent()
-                drawRect(fade, blendMode = BlendMode.DstIn)
-            }
-        },
+        Modifier.fillMaxWidth().testTag("watch-title"),
         style = DesignTokens.text(18, 26, FontWeight.Black),
-        maxLines = 1,
-        overflow = TextOverflow.Clip,
+        maxLines = Int.MAX_VALUE,
     )
 }
 
 @Composable
 private fun WatchMetaRow(video: WatchVideo, state: WatchUiState, onAction: (WatchAction) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 18.dp).horizontalScroll(rememberScrollState()).testTag("watch-meta"),
+        Modifier.fillMaxWidth().heightIn(min = 18.dp).testTag("watch-meta"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (video.live) {
-            Box(Modifier.padding(end = 8.dp).background(DesignTokens.Red, RoundedCornerShape(2.dp)).padding(horizontal = 4.dp).testTag("watch-live-badge")) {
-                AppText(stringResource(R.string.player_live), size = 12, line = 18, weight = FontWeight.Medium, color = Color.White)
+        Row(
+            Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (video.live) {
+                Box(Modifier.padding(end = 8.dp).background(DesignTokens.Red, RoundedCornerShape(2.dp)).padding(horizontal = 4.dp).testTag("watch-live-badge")) {
+                    AppText(stringResource(R.string.player_live), size = 12, line = 18, weight = FontWeight.Medium, color = Color.White)
+                }
             }
+            if (video.handle.isNotBlank()) AppText(video.handle, Modifier.padding(end = 8.dp), size = 12, line = 18, weight = FontWeight.Medium)
+            if (video.views.isNotBlank()) AppText(video.views, Modifier.padding(end = 8.dp), size = 12, line = 18, color = DesignTokens.Secondary)
+            if (!video.live && video.age.isNotBlank()) AppText(video.age, Modifier.padding(end = 8.dp), size = 12, line = 18, color = DesignTokens.Secondary)
         }
-        if (video.handle.isNotBlank()) AppText(video.handle, Modifier.padding(end = 8.dp), size = 12, line = 18, weight = FontWeight.Medium)
-        if (video.views.isNotBlank()) AppText(video.views, Modifier.padding(end = 8.dp), size = 12, line = 18, color = DesignTokens.Secondary)
-        if (!video.live && video.age.isNotBlank()) AppText(video.age, Modifier.padding(end = 8.dp), size = 12, line = 18, color = DesignTokens.Secondary)
         AppText(
-            stringResource(R.string.ui_more),
-            Modifier.testTag("watch-more").appDescription(if (state.descriptionExpanded) R.string.ui_show_less else R.string.ui_show_more).clickable(role = Role.Button) { onAction(WatchAction.ToggleDescription) },
+            stringResource(if (state.descriptionExpanded) R.string.ui_show_less else R.string.ui_more),
+            Modifier.testTag("watch-more")
+                .appDescription(if (state.descriptionExpanded) R.string.ui_show_less else R.string.ui_show_more)
+                .clickable(role = Role.Button) { onAction(WatchAction.ToggleDescription) }
+                .padding(start = 6.dp, top = 2.dp, bottom = 2.dp, end = 4.dp),
             size = 12,
             line = 18,
             weight = FontWeight.Medium,

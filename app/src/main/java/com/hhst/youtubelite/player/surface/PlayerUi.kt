@@ -86,7 +86,7 @@ object PlayerUi {
     const val ZOOM_RESET_BOTTOM_DP = 80
     const val TRACK_CHIP_GAP_DP = 8
 
-    val SpeedChoices = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f)
+    val SpeedChoices = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f)
 
     /** Player metadata stays readable above the video without extra font padding. */
     val TitleStyle = TextStyle(
