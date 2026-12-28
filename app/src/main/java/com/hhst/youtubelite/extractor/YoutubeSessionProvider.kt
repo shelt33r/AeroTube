@@ -45,7 +45,7 @@ class YoutubeSessionProvider(context: Context, private val http: OkHttpClient,
     private var config = JsonObject(emptyMap())
     private var configAt = 0L
     private var pageIdentity = ""
-    private val connectivity = context.getSystemService(ConnectivityManager::class.java)
+    private val connectivity: ConnectivityManager? = context.getSystemService(ConnectivityManager::class.java)
     private var route = ""
     private val routeLock = Any()
     private var configSource = "same-session-watch"
@@ -64,24 +64,34 @@ class YoutubeSessionProvider(context: Context, private val http: OkHttpClient,
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) = routeChanged()
             override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) = routeChanged()
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            connectivity.registerDefaultNetworkCallback(callback)
-        } else {
-            connectivity.registerNetworkCallback(NetworkRequest.Builder()
-                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), callback)
+        val cm = connectivity
+        if (cm != null) {
+            runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    cm.registerDefaultNetworkCallback(callback)
+                } else {
+                    cm.registerNetworkCallback(NetworkRequest.Builder()
+                        .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), callback)
+                }
+            }
         }
-        ContextCompat.registerReceiver(context.applicationContext, object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) { routeChanged() }
-        }, IntentFilter(Proxy.PROXY_CHANGE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+        runCatching {
+            ContextCompat.registerReceiver(context.applicationContext, object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) { routeChanged() }
+            }, IntentFilter(Proxy.PROXY_CHANGE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+        }
     }
 
-    private fun routeChanged() = synchronized(routeLock) {
-        val active = connectivity.activeNetwork
-        val caps = active?.let(connectivity::getNetworkCapabilities)
-        val next = "$active:${caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}:${connectivity.defaultProxy}"
-        if (route != next) {
-            route = next
-            networkGeneration.incrementAndGet()
+    private fun routeChanged(): Unit = synchronized(routeLock) {
+        val cm = connectivity ?: return@synchronized
+        runCatching {
+            val active = cm.activeNetwork
+            val caps = active?.let(cm::getNetworkCapabilities)
+            val next = "$active:${caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)}:${cm.defaultProxy}"
+            if (route != next) {
+                route = next
+                networkGeneration.incrementAndGet()
+            }
         }
     }
 

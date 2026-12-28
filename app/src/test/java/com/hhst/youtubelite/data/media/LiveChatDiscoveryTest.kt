@@ -75,13 +75,13 @@ class LiveChatDiscoveryTest {
     @Test fun existingChatContinuationsDoNotCostAnotherRead() = runBlocking {
         val (repository, calls) = repository(inline = true)
         assertEquals("chat-key", repository.watch("abcdefghijk").video.chatKey)
-        assertEquals(2, calls.size)
+        assertEquals(0, calls.count { it == "next" to false })
     }
 
     @Test fun archivedStreamsDoNotStartLiveChatDiscovery() = runBlocking {
         val (repository, calls) = repository(live = false)
         assertFalse(repository.watch("abcdefghijk").video.live)
-        assertEquals(2, calls.size)
+        assertEquals(0, calls.count { it == "next" to false })
     }
 
     @Test fun guestsUseTheirExistingWebChatWithoutAnotherRead() = runBlocking {

@@ -135,7 +135,7 @@ class MediaClient private constructor(
                 }
                 if (session.generation != context().generation) throw MediaException(RequestError(RequestFailure.AUTH, "session_changed"))
                 if (continuation.isActive) continuation.resume(value)
-            } catch (error: Exception) {
+            } catch (error: Throwable) {
                 if (continuation.isActive) continuation.resumeWithException(error)
             }
         }

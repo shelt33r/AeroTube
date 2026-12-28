@@ -1,7 +1,9 @@
 package com.hhst.youtubelite.extractor
 
+import com.hhst.youtubelite.diagnostics.AppLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -105,7 +107,10 @@ class Promise<T>(
     }
 
     companion object {
+        private val DEFAULT_ERROR_HANDLER = CoroutineExceptionHandler { _, throwable ->
+            AppLog.event(AppLog.Category.APP, "background_coroutine_failed", failure = throwable, critical = true)
+        }
         internal val DEFAULT_SCOPE: CoroutineScope =
-            CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            CoroutineScope(SupervisorJob() + Dispatchers.IO + DEFAULT_ERROR_HANDLER)
     }
 }

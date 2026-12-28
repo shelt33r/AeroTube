@@ -58,7 +58,9 @@ class PlaybackService : Service() {
                 lastArt = art
                 lastArtUrl = url
                 val playing = (routingPlayer ?: player)?.isPlaying == true
-                notificationManager?.notify(NOTIFICATION_ID, buildNotification(playing))
+                buildNotification(playing)?.let { notification ->
+                    runCatching { notificationManager?.notify(NOTIFICATION_ID, notification) }
+                }
                 if (previous != null && previous !== art && !previous.isRecycled) previous.recycle()
             }
         },
@@ -256,7 +258,9 @@ class PlaybackService : Service() {
             if (meta.title != null) lastTitle = meta.title.toString()
             if (meta.artist != null) lastAuthor = meta.artist.toString()
         }
-        notificationManager?.notify(NOTIFICATION_ID, buildNotification(playing))
+        buildNotification(playing)?.let { notification ->
+            runCatching { notificationManager?.notify(NOTIFICATION_ID, notification) }
+        }
     }
 
     fun hide() {
@@ -466,11 +470,15 @@ class PlaybackService : Service() {
         private const val ACTION_CANCELLED = "com.hhst.youtubelite.action.CANCELLED"
         private const val NOTIFICATION_ART_PX = 256
 
-        fun start(context: Context) {
+        fun start(context: Context): Boolean = try {
             ContextCompat.startForegroundService(
                 context,
                 Intent(context, PlaybackService::class.java),
             )
+            true
+        } catch (e: RuntimeException) {
+            AppLog.event(AppLog.Category.APP, "foreground_service_start_failed", mapOf("service" to "playback"), e)
+            false
         }
     }
 }

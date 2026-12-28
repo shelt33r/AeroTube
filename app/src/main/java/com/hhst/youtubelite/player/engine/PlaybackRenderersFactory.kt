@@ -60,20 +60,28 @@ internal open class PlaybackRenderersFactory(context: Context) : DefaultRenderer
 
     companion object {
         /**
-         * Prioritize hardware-accelerated decoders and block software AV1 decoding
-         * (libdav1d / c2.android.av1.decoder) which overheats the CPU and drains battery.
+         * Restrict to hardware-accelerated decoders whenever one exists so Media3's
+         * format-support re-sorting cannot silently pick a software decoder (e.g.
+         * c2.android.avc.decoder) ahead of a hardware one (e.g. c2.qti.avc.decoder).
+         * Software AV1 decoding (libdav1d / c2.android.av1.decoder) is always blocked.
          */
         internal fun filterAndPrioritizeVideoDecoders(
             mimeType: String,
             infos: List<MediaCodecInfo>,
         ): List<MediaCodecInfo> {
+            val isNotSoftware: (MediaCodecInfo) -> Boolean = { info ->
+                !CodecCapabilities.isSoftwareDecoderName(info.name)
+            }
             val isHardware: (MediaCodecInfo) -> Boolean = { info ->
-                info.hardwareAccelerated && !CodecCapabilities.isSoftwareDecoderName(info.name)
+                info.hardwareAccelerated && isNotSoftware(info)
             }
+            val hardware = infos.filter(isHardware)
             if (mimeType == MimeTypes.VIDEO_AV1) {
-                return infos.filter(isHardware)
+                return hardware
             }
-            return infos.sortedByDescending { if (isHardware(it)) 1 else 0 }
+            if (hardware.isNotEmpty()) return hardware
+            val vendor = infos.filter(isNotSoftware)
+            return if (vendor.isNotEmpty()) vendor else infos
         }
     }
 }

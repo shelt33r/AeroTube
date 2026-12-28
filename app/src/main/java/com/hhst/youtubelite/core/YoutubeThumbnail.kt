@@ -58,7 +58,7 @@ object YoutubeThumbnail {
 
     private data class Key(val url: String, val dimension: Int, val generation: Long)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val requests = ArtworkRequests<Key, Bitmap?>(scope) { key ->
+    private val requests = ArtworkRequests<Key, Bitmap?>(scope, parallelism = 6, capacity = 48) { key ->
         cached(key.url, key.dimension) ?: load(key.url, key.dimension, key.generation)
     }
     private val requestLock = Any()

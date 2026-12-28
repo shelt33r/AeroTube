@@ -408,9 +408,20 @@ private fun ErrorHome(onAction: (HomeAction) -> Unit) {
 }
 
 @Composable
-internal fun PillButton(label: String, onClick: () -> Unit) {
-    Box(Modifier.clip(CircleShape).background(DesignTokens.Surface).clickable(role = Role.Button, onClick = onClick)
-        .padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+internal fun PillButton(label: String, onClick: () -> Unit) =
+    PillButton(label = label, modifier = Modifier, onClick = onClick)
+
+@Composable
+internal fun PillButton(label: String, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(CircleShape)
+            .background(DesignTokens.Surface)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
         AppText(label, weight = FontWeight.Medium)
     }
 }

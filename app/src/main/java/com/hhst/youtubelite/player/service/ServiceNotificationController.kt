@@ -134,7 +134,9 @@ class ServiceNotificationController(
 
     private fun ensureStartedAndBound() {
         if (!bound) {
-            PlaybackService.start(context)
+            if (!PlaybackService.start(context)) {
+                return
+            }
             val intent = Intent(context, PlaybackService::class.java)
             // bindService can fail (e.g. backgrounded start on some OEMs); a
             // stuck bound=true would never retry.

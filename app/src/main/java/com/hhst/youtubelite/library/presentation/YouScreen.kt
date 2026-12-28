@@ -61,7 +61,11 @@ fun YouScreen(state: LibraryUiState, onAction: (LibraryAction) -> Unit, modifier
                     ) else LibraryError("you-error") { onAction(LibraryAction.Retry) }
                     is LibraryContent.SignedOut -> LibraryMessageCard(
                         content.prompt.title, content.prompt.message, "you-signed-out",
-                    ) { PillButton(content.prompt.action) { onAction(LibraryAction.SignIn) } }
+                    ) {
+                        PillButton(libraryMessageText(content.prompt.action), onClick = {
+                            onAction(LibraryAction.SignIn)
+                        }, modifier = Modifier.fillMaxWidth())
+                    }
                     is LibraryContent.Ready -> LibraryList(listState, content, width, state.signedIn,
                         state.historyRetrying, state.playlistsRetrying, onAction)
                 }
@@ -220,7 +224,11 @@ fun HistoryScreen(state: HistoryUiState, onAction: (LibraryAction) -> Unit, onBa
                 ) else LibraryError("history-error") { onAction(LibraryAction.Retry) }
                 is HistoryContent.SignedOut -> LibraryMessageCard(
                     content.prompt.title, content.prompt.message, "history-signed-out",
-                ) { PillButton(content.prompt.action) { onAction(LibraryAction.SignIn) } }
+                ) {
+                    PillButton(libraryMessageText(content.prompt.action), onClick = {
+                        onAction(LibraryAction.SignIn)
+                    }, modifier = Modifier.fillMaxWidth())
+                }
                 is HistoryContent.Empty -> LibraryMessageCard(content.title, content.message, "history-empty")
                 is HistoryContent.Ready -> {
                     val grouped = remember(content) { content.page.entries.groupBy { it.section } }
@@ -292,7 +300,11 @@ fun CollectionScreen(state: CollectionUiState,
                 ) else LibraryError("playlists-error") { onAction(LibraryAction.Retry) }
                 is CollectionContent.SignedOut -> LibraryMessageCard(
                     content.prompt.title, content.prompt.message, "playlists-signed-out",
-                ) { PillButton(content.prompt.action) { onAction(LibraryAction.SignIn) } }
+                ) {
+                    PillButton(libraryMessageText(content.prompt.action), onClick = {
+                        onAction(LibraryAction.SignIn)
+                    }, modifier = Modifier.fillMaxWidth())
+                }
                 is CollectionContent.Empty -> LibraryMessageCard(content.title, content.message, "playlists-empty")
                 is CollectionContent.Ready -> {
                     val nearEnd by remember(content) { derivedStateOf {

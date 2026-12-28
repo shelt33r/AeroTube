@@ -407,12 +407,6 @@ class PlaybackEngine(
     @Volatile private var videoPowerSaveEnabled = false
     @Volatile private var uiProgressActive = true
 
-    private val batterySaverListener: (String) -> Unit = { key ->
-        if (key == PreferenceKeys.BATTERY_SAVER && pinnedQuality == null) {
-            handler.post { clearVideoConstraints() }
-        }
-    }
-
     private val diagnosticTicker = object : Runnable {
         override fun run() {
             if (!videoPowerSaveEnabled) {
@@ -475,10 +469,6 @@ class PlaybackEngine(
     }
 
     init {
-        trackSelector.parameters = trackSelector.parameters.buildUpon()
-            .setPreferredVideoMimeTypes(*CodecCapabilities.preferredHardwareVideoMimeTypes())
-            .build()
-        prefs.addOnChangedListener(batterySaverListener)
         val telemetry = PlaybackTelemetry()
         player.addAnalyticsListener(telemetry)
         player.addAnalyticsListener(object : AnalyticsListener {
@@ -1272,7 +1262,7 @@ class PlaybackEngine(
         for (group in player.currentTracks.groups) {
             if (group.type != C.TRACK_TYPE_VIDEO) continue
             for (i in 0 until group.length) {
-                if (!group.isTrackSupported(i)) continue
+                if (!group.isTrackSupported(i, /* allowExceedsCapabilities= */ true)) continue
                 candidates += VideoTrackRef(group, i, group.getTrackFormat(i))
             }
         }
@@ -1285,22 +1275,16 @@ class PlaybackEngine(
      * rebuild: a leftover pin from the previous source must not steer the new one.
      */
     private fun clearVideoConstraints() {
-        val batterySaver = prefs.isEnabled(PreferenceKeys.BATTERY_SAVER)
-        val builder = trackSelector.parameters.buildUpon()
+        trackSelector.parameters = trackSelector.parameters.buildUpon()
             // clearVideoSizeConstraints only resets max; min must go back to 0.
             .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+            .clearVideoSizeConstraints()
             .setMinVideoSize(0, 0)
-            .setPreferredVideoMimeTypes(*CodecCapabilities.preferredHardwareVideoMimeTypes())
-        if (batterySaver) {
-            builder.setMaxVideoSize(1920, 1080)
-                .setMaxVideoFrameRate(30)
-                .setExceedVideoConstraintsIfNecessary(false)
-        } else {
-            builder.clearVideoSizeConstraints()
-                .setMaxVideoFrameRate(Int.MAX_VALUE)
-                .setExceedVideoConstraintsIfNecessary(true)
-        }
-        trackSelector.parameters = builder.build()
+            .setMaxVideoFrameRate(Int.MAX_VALUE)
+            .setPreferredVideoMimeTypes()
+            .setExceedVideoConstraintsIfNecessary(true)
+            .setExceedRendererCapabilitiesIfNecessary(true)
+            .build()
     }
 
     /** Height-only pin without an explicit override; the selector adapts within it. */
@@ -1309,6 +1293,7 @@ class PlaybackEngine(
             .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
             .setMaxVideoSize(Int.MAX_VALUE, height)
             .setMinVideoSize(0, height)
+            .setMaxVideoFrameRate(Int.MAX_VALUE)
             // Remote manifests may not carry this height. Allow initial selection
             // until onTracksChanged can align the pin to a supported rendition.
             .setExceedVideoConstraintsIfNecessary(true)
@@ -1321,7 +1306,9 @@ class PlaybackEngine(
             .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
             .setMaxVideoSize(Int.MAX_VALUE, match.format.height)
             .setMinVideoSize(0, match.format.height)
+            .setMaxVideoFrameRate(Int.MAX_VALUE)
             .setExceedVideoConstraintsIfNecessary(false)
+            .setExceedRendererCapabilitiesIfNecessary(true)
             .setOverrideForType(TrackSelectionOverride(match.group.mediaTrackGroup, match.index))
             .build()
     }
@@ -1471,7 +1458,7 @@ class PlaybackEngine(
         for (group in player.currentTracks.groups) {
             if (group.type != C.TRACK_TYPE_VIDEO) continue
             for (i in 0 until group.length) {
-                if (!group.isTrackSupported(i)) continue
+                if (!group.isTrackSupported(i, /* allowExceedsCapabilities= */ true)) continue
                 val f = group.getTrackFormat(i)
                 if (f.height > 0) {
                     labels += qualityLabelOf(f.height, kotlin.math.round(f.frameRate).toInt())

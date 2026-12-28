@@ -124,7 +124,13 @@ class DiagnosticFiles(private val directory: File, private val clock: () -> Long
                 val dir = File(directory, "v2/${record.pid}-${record.session}").apply { check(exists() || mkdirs()) }
                 val file = File(dir, "${if (priority) "incidents" else "events"}-${clock()}-${nextSegment++}.jsonl")
                 val handle = RandomAccessFile(file, "rw")
-                segment = Segment(file, handle, handle.channel.lock(), clock())
+                val lock = try {
+                    handle.channel.lock()
+                } catch (t: Throwable) {
+                    runCatching { handle.close() }
+                    throw t
+                }
+                segment = Segment(file, handle, lock, clock())
                 segments[key] = segment
             }
             val active = requireNotNull(segment)

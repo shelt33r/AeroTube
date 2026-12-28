@@ -727,7 +727,5 @@
     <string name="ui_something_went_wrong_please_try_again">ستونزه رامنځته شوه. بیا هڅه وکړئ.</string>
     <string name="chat_message_character_limit">پیغام تر %1$d تورو پورې محدود دی.</string>
     <string name="playlist_action_entry_limit">دا پلې‌لېست د %1$d توکو له حد څخه اوښتی؛ کړنه به پر لومړیو %2$d توکو ترسره شي.</string>
-    <string name="settings_battery_saver">Battery saver</string>
-    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
     <string name="action_related_videos">Related videos</string>
 </resources>

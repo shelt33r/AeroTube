@@ -176,8 +176,6 @@ private fun PlaybackSettings(preferences: Map<String, Boolean>, onToggle: (Strin
         PreferenceKeys.ENABLE_PIP, preferences, onToggle)
     SettingsToggle(stringResource(R.string.settings_remember_position), stringResource(R.string.settings_remember_position_summary),
         PreferenceKeys.REMEMBER_LAST_POSITION, preferences, onToggle)
-    SettingsToggle(stringResource(R.string.settings_battery_saver), stringResource(R.string.settings_battery_saver_summary),
-        PreferenceKeys.BATTERY_SAVER, preferences, onToggle)
 }
 
 @Composable

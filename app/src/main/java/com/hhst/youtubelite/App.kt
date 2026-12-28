@@ -65,10 +65,12 @@ class App : Application(), Configuration.Provider {
     @Synchronized fun startMediaRuntime() {
         if (mediaRuntimeStarted) return
         if (Constants.genuineUserAgent.isBlank()) {
-            Constants.genuineUserAgent = WebSettings.getDefaultUserAgent(this)
-            userAgentStamp()?.let { stamp ->
-                getSharedPreferences("webview-runtime", MODE_PRIVATE).edit()
-                    .putString("stamp", stamp).putString("user-agent", Constants.genuineUserAgent).apply()
+            runCatching { WebSettings.getDefaultUserAgent(this) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { ua ->
+                Constants.genuineUserAgent = ua
+                userAgentStamp()?.let { stamp ->
+                    getSharedPreferences("webview-runtime", MODE_PRIVATE).edit()
+                        .putString("stamp", stamp).putString("user-agent", ua).apply()
+                }
             }
         }
         com.hhst.youtubelite.core.PreferenceStore.app(this).let { kv ->

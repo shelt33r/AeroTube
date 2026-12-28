@@ -727,7 +727,5 @@
     <string name="signin_error_connection">Nema veze. Provjerite mrežu i pokušajte ponovno.</string>
     <string name="signin_error_refused">YouTube je odbio prijavu. Pokušajte ponovno.</string>
     <string name="signin_error_failed">Prijava nije uspjela. Pokušajte ponovno.</string>
-    <string name="settings_battery_saver">Battery saver</string>
-    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
     <string name="action_related_videos">Related videos</string>
 </resources>

@@ -64,6 +64,7 @@ import com.hhst.youtubelite.home.presentation.PillButton
 import com.hhst.youtubelite.library.domain.SignInPrompt
 import com.hhst.youtubelite.library.presentation.LibraryMessageCard
 import com.hhst.youtubelite.library.presentation.LibrarySkeleton
+import com.hhst.youtubelite.library.presentation.libraryMessageText
 import com.hhst.youtubelite.subscriptions.domain.*
 import com.hhst.youtubelite.ui.components.MainTab
 import com.hhst.youtubelite.ui.components.MainNavigationBar
@@ -170,7 +171,11 @@ fun SubscriptionsScreen(state: SubscriptionsUiState, onAction: (SubscriptionsAct
                     ) else SubscriptionsError { onAction(SubscriptionsAction.Retry) }
                     is SubscriptionsContent.SignedOut -> LibraryMessageCard(
                         content.prompt.title, content.prompt.message, "subscriptions-signed-out",
-                    ) { PillButton(content.prompt.action) { onAction(SubscriptionsAction.SignIn) } }
+                    ) {
+                        PillButton(libraryMessageText(content.prompt.action), onClick = {
+                            onAction(SubscriptionsAction.SignIn)
+                        }, modifier = Modifier.fillMaxWidth())
+                    }
                     is SubscriptionsContent.Feed -> SubscriptionsFeed(content, width, gridState, state.verification, onAction)
                     }
                 }

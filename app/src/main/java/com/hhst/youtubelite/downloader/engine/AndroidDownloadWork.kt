@@ -18,6 +18,7 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.hhst.youtubelite.diagnostics.AppLog
 import com.hhst.youtubelite.downloader.core.DownloadCoordinator
 import com.hhst.youtubelite.extractor.Promise
 import kotlinx.coroutines.Job
@@ -150,9 +151,13 @@ class DownloadUidtJobService : JobService() {
         val job = Promise.DEFAULT_SCOPE.launch {
             try {
                 executor.executeTransfer(batchId)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                AppLog.event(AppLog.Category.APP, "download_job_failed", mapOf("batchId" to batchId), t)
             } finally {
                 running.remove(params.jobId)
-                jobFinished(params, false)
+                runCatching { jobFinished(params, false) }
             }
         }
         running[params.jobId] = job

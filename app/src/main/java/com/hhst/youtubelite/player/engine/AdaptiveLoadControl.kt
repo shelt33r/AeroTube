@@ -128,8 +128,8 @@ internal class AdaptiveLoadControl(
         activeControl().shouldStartPlayback(parameters)
 
     companion object {
-        const val BUFFER_FOR_PLAYBACK_MS = 1_500
-        const val BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS = 3_000
+        const val BUFFER_FOR_PLAYBACK_MS = 500
+        const val BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS = 1_500
         const val WIFI_MIN_BUFFER_MS = 25_000
         const val WIFI_MAX_BUFFER_MS = 60_000
         const val MOBILE_MIN_BUFFER_MS = 8_000

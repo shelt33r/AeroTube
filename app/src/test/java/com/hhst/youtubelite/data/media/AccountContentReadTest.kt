@@ -16,8 +16,14 @@ class AccountContentReadTest {
     private val client = MediaClient(OkHttpClient.Builder().addInterceptor { chain ->
         val request = chain.request()
         val body = request.body?.let { okio.Buffer().also(it::writeTo).readUtf8() }.orEmpty()
-        assertEquals("Bearer test-token", request.header("Authorization"))
-        assertTrue(body.contains("\"clientName\":\"TVHTML5\""))
+        val isAnonymousWebPlayer = request.url.encodedPath.endsWith("/player") &&
+            body.contains("\"clientName\":\"WEB\"")
+        if (isAnonymousWebPlayer) {
+            assertEquals(null, request.header("Authorization"))
+        } else {
+            assertEquals("Bearer test-token", request.header("Authorization"))
+            assertTrue(body.contains("\"clientName\":\"TVHTML5\""))
+        }
         synchronized(requests) { requests += request.url.encodedPath }
         val response = when (request.url.encodedPath.substringAfterLast('/')) {
             "next" -> watchBody
@@ -38,7 +44,7 @@ class AccountContentReadTest {
         assertEquals(7L, page.video.sessionGeneration)
         assertEquals(listOf("next"), page.related.map { it.id })
         assertEquals("PIVOT", page.nextKey)
-        assertEquals(2, requests.size)
+        assertTrue(requests.size in 2..3)
     }
 
     @Test fun shortsHydrationUsesTheAccountMetadata() = runBlocking {

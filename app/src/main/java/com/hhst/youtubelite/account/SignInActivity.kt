@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -138,7 +139,7 @@ class SignInActivity : com.hhst.youtubelite.ui.NativeActivity() {
             Spacer(Modifier.height(8.dp))
             Button(onClick = { openBrowser(state.verificationUrl) },
                 shape = CircleShape, colors = ButtonDefaults.buttonColors(containerColor = AppStyle.Action),
-                modifier = Modifier.testTag("signin-open")) {
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("signin-open")) {
                 AppText(stringResource(R.string.ui_open_in_browser), size = 14, line = 20, weight = FontWeight.Medium,
                     color = androidx.compose.ui.graphics.Color.White)
             }

@@ -727,7 +727,5 @@
     <string name="signin_error_connection">Ühendust pole. Kontrollige võrku ja proovige uuesti.</string>
     <string name="signin_error_refused">YouTube keeldus sisselogimisest. Proovi uuesti.</string>
     <string name="signin_error_failed">Sisselogimine ebaõnnestus. Proovi uuesti.</string>
-    <string name="settings_battery_saver">Battery saver</string>
-    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
     <string name="action_related_videos">Related videos</string>
 </resources>

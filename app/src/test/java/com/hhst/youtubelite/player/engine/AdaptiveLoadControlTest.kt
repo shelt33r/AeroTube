@@ -69,17 +69,17 @@ class AdaptiveLoadControlTest {
     }
 
     @Test
-    fun fastPlaybackStartThresholdsAre1500And3000Ms() {
+    fun fastPlaybackStartThresholdsAre500And1500Ms() {
         val control = AdaptiveLoadControl(
             context = null,
             isUnmeteredProvider = { false },
             targetBufferBytes = 64 * 1024 * 1024,
         )
         control.onPrepared(PlayerId.UNSET)
-        assertFalse(control.shouldStartPlayback(params(bufferedDurationUs = 1_000_000L, rebuffer = false)))
-        assertTrue(control.shouldStartPlayback(params(bufferedDurationUs = 1_600_000L, rebuffer = false)))
-        assertFalse(control.shouldStartPlayback(params(bufferedDurationUs = 2_500_000L, rebuffer = true)))
-        assertTrue(control.shouldStartPlayback(params(bufferedDurationUs = 3_100_000L, rebuffer = true)))
+        assertFalse(control.shouldStartPlayback(params(bufferedDurationUs = 400_000L, rebuffer = false)))
+        assertTrue(control.shouldStartPlayback(params(bufferedDurationUs = 600_000L, rebuffer = false)))
+        assertFalse(control.shouldStartPlayback(params(bufferedDurationUs = 1_000_000L, rebuffer = true)))
+        assertTrue(control.shouldStartPlayback(params(bufferedDurationUs = 1_600_000L, rebuffer = true)))
         control.onReleased(PlayerId.UNSET)
     }
 }

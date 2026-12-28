@@ -213,10 +213,23 @@ private fun LiveChatSurface(
                         .testTag("live-chat-posting-restriction"), size = 14, line = 20, color = DesignTokens.Secondary)
                 }
             }
-            else -> AppText(stringResource(R.string.ui_sign_in_to_join_the_chat),
-                Modifier.fillMaxWidth().clickable { onAction(LiveChatAction.SignIn) }
-                    .testTag("live-chat-signin").padding(16.dp),
-                size = 14, line = 20, weight = FontWeight.Medium, color = AppStyle.Action)
+            else -> Box(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onAction(LiveChatAction.SignIn) }
+                    .testTag("live-chat-signin")
+                    .padding(16.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                AppText(
+                    stringResource(R.string.ui_sign_in_to_join_the_chat),
+                    size = 14,
+                    line = 20,
+                    weight = FontWeight.Medium,
+                    color = AppStyle.Action,
+                )
+            }
         }
     }
 }

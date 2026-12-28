@@ -259,7 +259,7 @@ abstract class PlaybackActivity : com.hhst.youtubelite.ui.NativeActivity() {
         closeStoppedPip()
         PlaybackSession.updatePipHost(this, false)
         PipAutoEnter.unregister(this)
-        unregisterReceiver(pipActionsReceiver)
+        runCatching { unregisterReceiver(pipActionsReceiver) }
         pipPrefListenerRef?.let { prefs.removeOnChangedListener(it) }
         pipPrefListenerRef = null
         inPip.value = false

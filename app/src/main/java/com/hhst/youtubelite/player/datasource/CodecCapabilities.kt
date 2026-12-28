@@ -106,7 +106,21 @@ object CodecCapabilities {
                         platform.setInteger(PlatformFormat.KEY_PROFILE, profile.first)
                         platform.setInteger(PlatformFormat.KEY_LEVEL, profile.second)
                     }
-                    info.capabilities?.isFormatSupported(platform) == true
+                    val supported = info.capabilities?.let { caps ->
+                        if (caps.isFormatSupported(platform)) {
+                            true
+                        } else if (mime != MimeTypes.VIDEO_AV1) {
+                            val videoCaps = caps.videoCapabilities
+                            val sizeAndRateOk = hw && source.fps > 0 &&
+                                videoCaps?.areSizeAndRateSupported(source.width, source.height, source.fps.toDouble()) == true
+                            val fallbackOk = source.height <= 1080 && source.fps <= 60 &&
+                                videoCaps?.isSizeSupported(source.width, source.height) == true
+                            sizeAndRateOk || fallbackOk
+                        } else {
+                            false
+                        }
+                    } == true
+                    supported
                 }
             }
         }.getOrNull()

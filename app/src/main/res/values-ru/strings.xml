@@ -346,8 +346,6 @@
 <string name="settings_private_browsing_summary">Не отправлять прогресс просмотра и не сохранять локальную историю</string>
 <string name="settings_data_saver">Экономия трафика</string>
 <string name="settings_data_saver_summary">Не предзагружать медиа следующего Shorts</string>
-<string name="settings_battery_saver">Экономия заряда</string>
-<string name="settings_battery_saver_summary">Ограничить видео до 1080p30 / 720p для снижения расхода батареи</string>
 <string name="action_related_videos">Похожие видео</string>
 <string name="settings_background_play">Фоновое воспроизведение</string>
 <string name="settings_background_play_summary">Продолжать звук после выхода из приложения</string>

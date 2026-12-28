@@ -180,7 +180,8 @@ internal fun HistoryShelf(entries: List<HistoryEntry>, onOpen: (String) -> Unit)
 }
 
 @Composable
-private fun libraryMessageText(text: String): String = when (text) {
+internal fun libraryMessageText(text: String): String = when (text) {
+    "Sign in" -> stringResource(R.string.ui_sign_in)
     "Don't miss new videos" -> stringResource(R.string.ui_don_t_miss_new_videos)
     "Sign in to see updates from your favorite YouTube channels" -> stringResource(R.string.ui_sign_in_to_see_updates_from_your_favorite_youtube_channels)
     "Keep track of what you watch" -> stringResource(R.string.ui_keep_track_of_what_you_watch)

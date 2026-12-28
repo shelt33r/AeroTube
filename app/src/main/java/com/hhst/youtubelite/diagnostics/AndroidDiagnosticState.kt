@@ -43,13 +43,15 @@ object AndroidDiagnosticState {
         })
         val connectivity = app.getSystemService(ConnectivityManager::class.java)
         fun update() {
-            val network = connectivity.activeNetwork
-            val caps = network?.let(connectivity::getNetworkCapabilities)
-            networkAvailable = network != null && caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-            val next = mapOf("connected" to networkAvailable, "validated" to caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
-                "wifi" to caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI), "cellular" to caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR),
-                "vpn" to caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN), "metered" to connectivity.isActiveNetworkMetered)
-            if (next != networkState) { networkState = next; AppLog.event(AppLog.Category.APP, "network_changed", next) }
+            runCatching {
+                val network = connectivity.activeNetwork
+                val caps = network?.let(connectivity::getNetworkCapabilities)
+                networkAvailable = network != null && caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                val next = mapOf("connected" to networkAvailable, "validated" to caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
+                    "wifi" to caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI), "cellular" to caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR),
+                    "vpn" to caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN), "metered" to connectivity.isActiveNetworkMetered)
+                if (next != networkState) { networkState = next; AppLog.event(AppLog.Category.APP, "network_changed", next) }
+            }
         }
         runCatching {
             update()

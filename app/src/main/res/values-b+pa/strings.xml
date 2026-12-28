@@ -727,7 +727,5 @@
     <string name="signin_error_connection">ਕਨੈਕਸ਼ਨ ਨਹੀਂ ਹੈ। ਨੈੱਟਵਰਕ ਦੀ ਜਾਂਚ ਕਰਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="signin_error_refused">YouTube ਨੇ ਸਾਈਨ ਇਨ ਦੀ ਬੇਨਤੀ ਅਸਵੀਕਾਰ ਕਰ ਦਿੱਤੀ ਹੈ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="signin_error_failed">ਸਾਈਨ ਇਨ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
-    <string name="settings_battery_saver">Battery saver</string>
-    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
     <string name="action_related_videos">Related videos</string>
 </resources>

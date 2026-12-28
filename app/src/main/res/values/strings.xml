@@ -450,8 +450,6 @@
     <string name="settings_private_browsing_summary">Don\'t send watch progress or save local history</string>
     <string name="settings_data_saver">Data saver</string>
     <string name="settings_data_saver_summary">Skip prefetching the next Short\'s media</string>
-    <string name="settings_battery_saver">Battery saver</string>
-    <string name="settings_battery_saver_summary">Limit video to 1080p30 / 720p to reduce battery usage</string>
     <string name="action_related_videos">Related videos</string>
     <string name="settings_background_play">Background play</string>
     <string name="settings_background_play_summary">Keep audio playing after leaving the app</string>
