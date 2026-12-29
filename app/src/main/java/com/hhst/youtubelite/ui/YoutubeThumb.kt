@@ -45,10 +45,12 @@ fun YoutubeThumb(
 ) {
     BoxWithConstraints(modifier.background(placeholderColor), contentAlignment = Alignment.Center) {
         val cacheVersion by YoutubeThumbnail.version.collectAsState()
-        // Size-aware decode: small slots (avatars) don't decode cover-sized bitmaps.
+        // Size-aware decode: keep full-width feed cards sharp, cap smaller slots at 800px.
         // Unbounded constraints (wrap-content) fall back to the full decode size.
         val maxDim = with(LocalDensity.current) {
-            artworkDecodeDimension(maxOf(maxWidth, maxHeight).toPx().toInt().coerceAtLeast(128))
+            val rawPx = maxOf(maxWidth, maxHeight).toPx().toInt().coerceAtLeast(128)
+            val cappedPx = if (rawPx < 1000) rawPx.coerceAtMost(800) else rawPx
+            artworkDecodeDimension(cappedPx)
         }
         val sources = remember(url, fallbackUrl, maxDim) {
             (artworkSources(url, maxDim) + artworkSources(fallbackUrl, maxDim)).distinct()

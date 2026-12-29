@@ -17,6 +17,8 @@ internal class PlaybackAttempt(val videoId: String) {
         private set
     var transportManifestAttempted = false
         private set
+    var clientFallbackRefreshed = false
+        private set
 
     private val recoveryHistory = ArrayDeque<Map<String, Any?>>()
     val history: List<Map<String, Any?>> get() = recoveryHistory.toList()
@@ -38,6 +40,13 @@ internal class PlaybackAttempt(val videoId: String) {
     fun tryBackup(): Boolean {
         if (fullRefreshes == 0 || backupAttempted) return false
         backupAttempted = true
+        return true
+    }
+
+    /** One re-extraction after a client rejection when the current stream had no backup candidate. */
+    fun tryClientFallbackRefresh(): Boolean {
+        if (fullRefreshes == 0 || clientFallbackRefreshed) return false
+        clientFallbackRefreshed = true
         return true
     }
 

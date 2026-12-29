@@ -13,8 +13,13 @@ import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
 object GalleryImages {
-    private val http by lazy { DiagnosticNetwork.install(OkHttpClient.Builder()).followRedirects(false).followSslRedirects(false)
-        .connectTimeout(15, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build() }
+    private val http by lazy {
+        val base = runCatching { org.koin.java.KoinJavaComponent.getKoin().get<OkHttpClient>() }
+            .getOrNull()?.newBuilder()
+            ?: DiagnosticNetwork.install(OkHttpClient.Builder())
+        base.followRedirects(false).followSslRedirects(false)
+            .connectTimeout(15, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build()
+    }
     data class Image(val file: File, val mime: String, val extension: String, val bitmap: Bitmap)
     fun allowed(url: String): Boolean = runCatching {
         val uri = URI(url)

@@ -22,11 +22,12 @@
 
 ### Battery-Drain Fixes
 - **Background & Screen-Off Video Disable:** Immediately disables the video track in ExoPlayer (`setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)`) and detaches the video surface on `Intent.ACTION_SCREEN_OFF` or when moving to background audio playback, preventing idle video decoder drain. Video restores automatically when returning to the foreground.
-- **Hardware Video Codec Priority (`MediaCodecList`):** Prioritizes hardware-accelerated `H.264 / AVC`, `VP9`, and `H.265 / HEVC` decoders and blocks software `AV1` decoding (`libdav1d` / `c2.android.av1.decoder`) to avoid CPU overheating and rapid battery drain.
-- **Adaptive Buffering (`DefaultLoadControl`):** Uses fast startup thresholds (`bufferForPlaybackMs = 1500`, `bufferForPlaybackAfterRebufferMs = 3000`) with network-aware buffers via `ConnectivityManager`:
+- **Hardware Video Codec Priority (`MediaCodecList`):** Prioritizes hardware-accelerated `H.264 / AVC`, `VP9`, and `H.265 / HEVC` decoders (with `60fps` track support and `1080p60` hardware fallback for non-AV1 codecs) and blocks software `AV1` decoding (`libdav1d` / `c2.android.av1.decoder`) to avoid CPU overheating and rapid battery drain.
+- **Adaptive Buffering (`DefaultLoadControl`):** Uses fast startup thresholds (`bufferForPlaybackMs = 500`, `bufferForPlaybackAfterRebufferMs = 1500`) with network-aware buffers via `ConnectivityManager`:
   - **Wi-Fi / unmetered:** `25s–60s` buffer for fewer radio wakeups and better power efficiency.
   - **Mobile / metered:** `8s–20s` streaming buffer for smooth playback without stalling on weaker connections.
-- **Battery Saver Mode:** Toggle in Playback settings to cap video resolution at `1080p30` / `720p`.
+- **Faster Startup & Lower Memory Footprint:** Streamlined session initialization and preloading, shared `OkHttpClient` connection pool across core requests, thumbnails, and gallery, `RGB_565` decoding for opaque JPEG thumbnails (`800 px` cap for compact slots and notification artwork), and removed `HomeActivity` retention from `HomeViewModel`.
+- **Resilient `HTTP 403` Recovery:** When a client is rejected and the current stream has no backup formats from another client, performs one extra `reExtract` with the rejected client deferred in `AdaptiveClientOrder` instead of immediately showing Retry.
 - **Isolated Compose UI & Throttled Polling:** Isolates progress bar reads strictly inside draw/semantics scopes, throttles active UI ticks to `500 ms`, stops UI progress publishing when controls are hidden, and cancels animations/timers on `ON_STOP` and `ACTION_SCREEN_OFF`.
 
 ### Fullscreen Related Videos Carousel
@@ -53,6 +54,9 @@ On Windows PowerShell:
 
 - Release application ID: `dev.shelt33r.aerotube`
 - Debug application ID: `dev.shelt33r.aerotube.debug`
+- Minified debug application ID: `dev.shelt33r.aerotube.minified`
+
+Prebuilt APKs are automatically published to GitHub Releases on `v*` tags. The repository also includes Fastlane metadata for F-Droid / IzzyOnDroid.
 
 ## Attribution & License
 

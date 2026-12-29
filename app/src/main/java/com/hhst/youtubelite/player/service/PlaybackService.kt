@@ -402,7 +402,7 @@ class PlaybackService : Service() {
 
     private suspend fun fetchThumbnail(url: String?): Bitmap? {
         if (destroyed) return null
-        val original = YoutubeThumbnail.await(url) ?: return null
+        val original = YoutubeThumbnail.await(url, maxDim = 800) ?: return null
         if (destroyed) return null
         val size = minOf(original.width, original.height)
         if (size <= 0) return null

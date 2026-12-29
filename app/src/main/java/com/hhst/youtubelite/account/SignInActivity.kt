@@ -78,7 +78,7 @@ class SignInActivity : com.hhst.youtubelite.ui.NativeActivity() {
                         override suspend fun complete(token: com.liskovsoft.youtubeapi.videoinfo.V2.AccessToken) =
                             emptyList<com.liskovsoft.youtubeapi.videoinfo.V2.Account>()
                     } else MediaSignInService(
-                        org.koin.java.KoinJavaComponent.getKoin().get<okhttp3.OkHttpClient>(), PreferencesAuthStore(this@SignInActivity))
+                        org.koin.java.KoinJavaComponent.getKoin().get<okhttp3.OkHttpClient>(), PreferencesAuthStore(applicationContext))
                     return SignInViewModel(service) as T
                 }
             })[SignInViewModel::class.java]

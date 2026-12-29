@@ -38,6 +38,21 @@ class PlaybackAttemptTest {
         assertFalse(attempt.tryBackup())
     }
 
+    @Test fun clientFallbackRefreshIsGrantedOnceAfterFullRefreshAndResetsOnNewAttempt() {
+        val attempt = PlaybackAttempt("video-a")
+        assertFalse(attempt.tryClientFallbackRefresh())
+        assertFalse(attempt.clientFallbackRefreshed)
+        assertTrue(attempt.tryFullRefresh())
+
+        assertTrue(attempt.tryClientFallbackRefresh())
+        assertTrue(attempt.clientFallbackRefreshed)
+        assertFalse(attempt.tryClientFallbackRefresh())
+
+        val fresh = PlaybackAttempt("video-a")
+        assertFalse(fresh.clientFallbackRefreshed)
+        assertFalse(fresh.tryClientFallbackRefresh())
+    }
+
     @Test fun explicitRetryOrAnotherVideoStartsWithFreshBudgetsAndHistory() {
         val old = PlaybackAttempt("video-a")
         old.tryLightRefresh()

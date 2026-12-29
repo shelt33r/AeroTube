@@ -43,20 +43,24 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import com.hhst.youtubelite.ui.renderNotice
 
-class HomeActivity : com.hhst.youtubelite.ui.ContentActivity() {
-    private val postCards = com.hhst.youtubelite.post.PostCardActionHost(this)
-    private var deferUntilReturn = false
-    private val homeReady = CompletableDeferred<HomeViewModel>()
-    private var warmedCandidate: Pair<Long, String>? = null
+private object HomeVideoPrewarmer {
+    @Volatile
+    private var lastCandidate: Pair<Long, String>? = null
 
-    private fun prewarmVideo(id: String) {
+    fun warm(id: String) {
         val candidate = com.hhst.youtubelite.data.media.MediaSession.snapshot().generation to id
-        if (warmedCandidate == candidate) return
-        warmedCandidate = candidate
+        if (lastCandidate == candidate) return
+        lastCandidate = candidate
         org.koin.java.KoinJavaComponent.getKoin().get<com.hhst.youtubelite.extractor.Extractor>().warm(id)
         org.koin.java.KoinJavaComponent.getKoin()
             .get<com.hhst.youtubelite.shorts.data.ShortsMediaPreloader>().preload(id)
     }
+}
+
+class HomeActivity : com.hhst.youtubelite.ui.ContentActivity() {
+    private val postCards = com.hhst.youtubelite.post.PostCardActionHost(this)
+    private var deferUntilReturn = false
+    private val homeReady = CompletableDeferred<HomeViewModel>()
 
     lateinit var homeViewModel: HomeViewModel
         private set
@@ -119,9 +123,8 @@ class HomeActivity : com.hhst.youtubelite.ui.ContentActivity() {
                     } else {
                         // Browsing time pays for the tap: capture the session and warm the head
                         // bytes playback reads so the first frame does not wait on the network.
-                        { id ->
-                            prewarmVideo(id)
-                        }
+                        // Use a top-level object so the ViewModel never retains the Activity.
+                        HomeVideoPrewarmer::warm
                     }) as T
             }
         })[HomeViewModel::class.java]
@@ -170,7 +173,7 @@ class HomeActivity : com.hhst.youtubelite.ui.ContentActivity() {
                 searchRows = com.hhst.youtubelite.ui.components.rememberSearchRows(
                     if (fixtures || state.overlay != com.hhst.youtubelite.home.domain.HomeOverlay.Search) null else sources.suggestions,
                     state.query.trim()),
-                onWarmCandidate = if (fixtures) null else ::prewarmVideo,
+                onWarmCandidate = if (fixtures) null else HomeVideoPrewarmer::warm,
                 postInteractions = if (fixtures) null else postCards.interactions())
         }
         if (savedInstanceState == null) receiveLink(intent)

@@ -2067,6 +2067,30 @@ class PlaybackEngine(
             return
         }
 
+        // If the current stream had no backup formats from another client after a server
+        // rejection, re-extract once now that the rejected client is deferred in AdaptiveClientOrder.
+        if (reason?.rejection != null &&
+            videoId != null && rejectedProfile != null &&
+            attempt?.tryClientFallbackRefresh() == true
+        ) {
+            muxedFallbackActive = false
+            val position = player.currentPosition
+            playerLog("recovery_client_fallback_refresh", mapOf("reason" to reason.name, "rejected_client" to rejectedProfile.name))
+            nextPlaybackGeneration()
+            playJob?.cancel()
+            rebuildJob?.cancel()
+            playJob = scope.launch {
+                _snapshot.value = _snapshot.value.copy(isBuffering = true, error = null)
+                skipSeekInProgress = true
+                loadInternal(
+                    videoId, reExtract = true,
+                    requestUrl = _snapshot.value.url,
+                    startPositionMs = position,
+                )
+            }
+            return
+        }
+
         val report = failureReport(error, "playback")
         _snapshot.value = _snapshot.value.copy(
             isBuffering = false,

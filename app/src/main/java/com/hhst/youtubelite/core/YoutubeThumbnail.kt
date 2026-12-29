@@ -12,6 +12,7 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
+import coil3.request.bitmapConfig
 import coil3.size.Precision
 import coil3.size.Scale
 import coil3.toBitmap
@@ -34,9 +35,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 object YoutubeThumbnail {
-    private val http by lazy { DiagnosticNetwork.install(OkHttpClient.Builder()).followRedirects(false).followSslRedirects(false)
-        .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS)
-        .callTimeout(10, TimeUnit.SECONDS).build() }
+    private val http by lazy {
+        val base = runCatching { org.koin.java.KoinJavaComponent.getKoin().get<OkHttpClient>() }
+            .getOrNull()?.newBuilder()
+            ?: DiagnosticNetwork.install(OkHttpClient.Builder())
+        base.followRedirects(false).followSslRedirects(false)
+            .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS)
+            .callTimeout(10, TimeUnit.SECONDS).build()
+    }
     const val HOST = "i.ytimg.com"
     private const val CACHE_BYTES = 16 * 1024 * 1024
     private const val MAX_DOWNLOAD_BYTES = 4 * 1024 * 1024
@@ -200,12 +206,15 @@ object YoutubeThumbnail {
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val largest = maxOf(bounds.outWidth, bounds.outHeight)
         val target = minOf(largest, maxDim.coerceIn(64, MAX_DECODE_DIM))
-        val result = imageLoader.execute(ImageRequest.Builder(context)
+        val request = ImageRequest.Builder(context)
             .data(bytes).size(target, target).scale(Scale.FIT).precision(Precision.EXACT)
             .allowHardware(false)
+            // Opaque JPEGs have no alpha channel; RGB_565 halves decoded bitmap memory.
+            .apply { if (bounds.outMimeType == "image/jpeg") bitmapConfig(Bitmap.Config.RGB_565) }
             // Publish only under requestLock after checking the cache-clear generation.
             .memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(CachePolicy.DISABLED)
-            .build())
+            .build()
+        val result = imageLoader.execute(request)
         return (result as? SuccessResult)?.image?.toBitmap()?.apply { density = Bitmap.DENSITY_NONE }
     }
 

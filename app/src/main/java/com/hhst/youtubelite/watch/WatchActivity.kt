@@ -202,7 +202,7 @@ class WatchActivity : com.hhst.youtubelite.player.PlaybackActivity(), com.hhst.y
                 require(modelClass == com.hhst.youtubelite.watch.chat.LiveChatViewModel::class.java)
                 return com.hhst.youtubelite.watch.chat.LiveChatViewModel(
                     if (fixtures) null else com.hhst.youtubelite.watch.chat.MediaLiveChatGateway(sources.client,
-                        com.hhst.youtubelite.watch.chat.ChatWebSessionStore(com.hhst.youtubelite.data.media.PreferencesAuthStore(this@WatchActivity))),
+                        com.hhst.youtubelite.watch.chat.ChatWebSessionStore(com.hhst.youtubelite.data.media.PreferencesAuthStore(applicationContext))),
                     signedIn = fixtures || com.hhst.youtubelite.data.media.MediaSession.signedIn()) as T
             }
         })[com.hhst.youtubelite.watch.chat.LiveChatViewModel::class.java]
