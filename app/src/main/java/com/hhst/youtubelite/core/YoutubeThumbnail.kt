@@ -4,22 +4,15 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.content.Context
 import coil3.BitmapImage
-import coil3.ImageLoader
 import coil3.asImage
-import coil3.serviceLoaderEnabled
 import coil3.memory.MemoryCache
-import coil3.request.CachePolicy
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.request.allowHardware
-import coil3.request.bitmapConfig
-import coil3.size.Precision
-import coil3.size.Scale
-import coil3.toBitmap
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.InputStream
 import androidx.core.net.toUri
 import com.hhst.youtubelite.diagnostics.*
+import okhttp3.Cache
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
@@ -39,32 +32,37 @@ object YoutubeThumbnail {
         val base = runCatching { org.koin.java.KoinJavaComponent.getKoin().get<OkHttpClient>() }
             .getOrNull()?.newBuilder()
             ?: DiagnosticNetwork.install(OkHttpClient.Builder())
-        base.followRedirects(false).followSslRedirects(false)
+        base.dispatcher(Dispatcher().apply {
+                maxRequests = 64
+                maxRequestsPerHost = 16
+            })
+            .apply {
+                if (::context.isInitialized) {
+                    cache(Cache(File(context.cacheDir, "thumb_http_cache"), DISK_CACHE_BYTES))
+                }
+            }
+            .followRedirects(false).followSslRedirects(false)
             .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS)
             .callTimeout(10, TimeUnit.SECONDS).build()
     }
     const val HOST = "i.ytimg.com"
-    private const val CACHE_BYTES = 16 * 1024 * 1024
+    private const val CACHE_BYTES = 24 * 1024 * 1024
+    private const val DISK_CACHE_BYTES = 48L * 1024 * 1024
     private const val MAX_DOWNLOAD_BYTES = 4 * 1024 * 1024
 
     private val cache = MemoryCache.Builder().maxSizeBytes(CACHE_BYTES.toLong())
         // Clearing memory must also drop entries still owned by visible views.
         .weakReferencesEnabled(false).build()
     private lateinit var context: Context
-    private val imageLoader by lazy {
-        ImageLoader.Builder(context).memoryCache(cache).diskCache(null)
-            // Only bounded ByteArrays enter Coil. Never discover another network fetcher.
-            .serviceLoaderEnabled(false).build()
-    }
 
-    /** Keep the application context; the Coil pipeline itself is initialized on first use. */
+    /** Keep the application context for the OkHttp disk cache. */
     internal fun initialize(context: Context) {
         this.context = context.applicationContext
     }
 
     private data class Key(val url: String, val dimension: Int, val generation: Long)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val requests = ArtworkRequests<Key, Bitmap?>(scope, parallelism = 6, capacity = 48) { key ->
+    private val requests = ArtworkRequests<Key, Bitmap?>(scope, parallelism = 16, capacity = 96) { key ->
         cached(key.url, key.dimension) ?: load(key.url, key.dimension, key.generation)
     }
     private val requestLock = Any()
@@ -200,22 +198,23 @@ object YoutubeThumbnail {
         }
     }
 
-    internal suspend fun decode(bytes: ByteArray, maxDim: Int): Bitmap? {
+    internal fun decode(bytes: ByteArray, maxDim: Int): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val largest = maxOf(bounds.outWidth, bounds.outHeight)
         val target = minOf(largest, maxDim.coerceIn(64, MAX_DECODE_DIM))
-        val request = ImageRequest.Builder(context)
-            .data(bytes).size(target, target).scale(Scale.FIT).precision(Precision.EXACT)
-            .allowHardware(false)
+        var sample = 1
+        while (largest / (sample * 2) >= target) sample *= 2
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = sample
             // Opaque JPEGs have no alpha channel; RGB_565 halves decoded bitmap memory.
-            .apply { if (bounds.outMimeType == "image/jpeg") bitmapConfig(Bitmap.Config.RGB_565) }
-            // Publish only under requestLock after checking the cache-clear generation.
-            .memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(CachePolicy.DISABLED)
-            .build()
-        val result = imageLoader.execute(request)
-        return (result as? SuccessResult)?.image?.toBitmap()?.apply { density = Bitmap.DENSITY_NONE }
+            if (bounds.outMimeType == "image/jpeg") {
+                inPreferredConfig = Bitmap.Config.RGB_565
+            }
+        }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+            ?.apply { density = Bitmap.DENSITY_NONE }
     }
 
     internal fun readBounded(stream: InputStream, max: Int): ByteArray? {
