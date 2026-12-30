@@ -1,0 +1,12 @@
+# Baseline Profile rules for AeroTube (Android ART AOT pre-compilation)
+# Hot startup, main activities, navigation, home feed, thumbnails, player, and core UI components.
+HSPLcom/hhst/youtubelite/App;->**(**)**
+HSPLcom/hhst/youtubelite/ui/NativeActivity;->**(**)**
+HSPLcom/hhst/youtubelite/ui/ContentActivity;->**(**)**
+HSPLcom/hhst/youtubelite/ui/YoutubeThumbKt;->**(**)**
+HSPLcom/hhst/youtubelite/ui/components/MainNavigationKt;->**(**)**
+HSPLcom/hhst/youtubelite/ui/design/**;->**(**)**
+HSPLcom/hhst/youtubelite/navigation/**;->**(**)**
+HSPLcom/hhst/youtubelite/home/**;->**(**)**
+HSPLcom/hhst/youtubelite/player/**;->**(**)**
+HSPLcom/hhst/youtubelite/watch/**;->**(**)**
