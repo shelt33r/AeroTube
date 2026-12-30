@@ -35,15 +35,15 @@ jobs:
           SHORT_SHA=$(git rev-parse --short HEAD)
           echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
-      - name: Unit tests, Lint and Debug APK build
+      - name: Unit tests, Lint and Release APK build
         run: >-
-          bash gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+          bash gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
           --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process
           "-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8" --stacktrace
       - name: Package APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/AeroTube-${{ steps.meta.outputs.version_name }}-${{ steps.meta.outputs.short_sha }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/AeroTube-${{ steps.meta.outputs.version_name }}-${{ steps.meta.outputs.short_sha }}.apk"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
