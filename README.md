@@ -30,6 +30,13 @@
 - **Resilient `HTTP 403` Recovery:** When a client is rejected and the current stream has no backup formats from another client, performs one extra `reExtract` with the rejected client deferred in `AdaptiveClientOrder` instead of immediately showing Retry.
 - **Isolated Compose UI & Throttled Polling:** Isolates progress bar reads strictly inside draw/semantics scopes, throttles active UI ticks to `500 ms`, stops UI progress publishing when controls are hidden, and cancels animations/timers on `ON_STOP` and `ACTION_SCREEN_OFF`.
 
+### Playback & Everyday Features
+- **Sleep Timer:** Automatically stop playback after a preset duration, custom minutes (`1–1440`), or at the end of the current video.
+- **Network Quality Limits:** Configure separate maximum video quality caps for Wi-Fi and mobile data (`Auto` or explicit resolution limits).
+- **Audio Offline Cache:** Keep up to `128 MB` of audio tracks cached locally for smoother replay and road listening.
+- **Tuned Volume Gestures:** Adjustable volume swipe sensitivity with clamped per-step deltas and bottom-edge protection so vertical gestures do not hijack the related-videos swipe-up.
+- **Baseline Profile (`profileinstaller`):** Pre-compiles hot startup paths, activities, navigation, home feed, thumbnails, and player components via ART AOT.
+
 ### Fullscreen Related Videos Carousel
 - Open related videos directly in landscape fullscreen via the **Related videos** button in the bottom bar or by swiping up near the bottom edge.
 - Smooth spring-animated translucent `LazyRow` showing `16:9` thumbnails with duration badges, up to 2-line titles, and channel names.
