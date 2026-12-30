@@ -35,6 +35,25 @@ jobs:
           SHORT_SHA=$(git rev-parse --short HEAD)
           echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+      - name: Generate temporary debug.keystore for APK signing (if secrets absent)
+        run: |
+          KEYSTORE_PATH="$HOME/.config/.android/debug.keystore"
+          mkdir -p "$(dirname "$KEYSTORE_PATH")"
+          if [ ! -f "$KEYSTORE_PATH" ]; then
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          echo "AEROTUBE_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "AEROTUBE_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
+          echo "AEROTUBE_KEY_ALIAS=androiddebugkey" >> "$GITHUB_ENV"
+          echo "AEROTUBE_KEY_PASSWORD=android" >> "$GITHUB_ENV"
       - name: Unit tests, Lint and Release APK build
         run: >-
           bash gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease

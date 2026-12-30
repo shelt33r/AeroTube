@@ -43,11 +43,29 @@ android {
         localeFilters += setOf("en", "ru")
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("AEROTUBE_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("AEROTUBE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("AEROTUBE_KEY_ALIAS")
+                keyPassword = System.getenv("AEROTUBE_KEY_PASSWORD")
+            } else {
+                val debugSigning = signingConfigs.getByName("debug")
+                storeFile = debugSigning.storeFile
+                storePassword = debugSigning.storePassword
+                keyAlias = debugSigning.keyAlias
+                keyPassword = debugSigning.keyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
