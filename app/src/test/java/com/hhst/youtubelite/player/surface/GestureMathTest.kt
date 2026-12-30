@@ -30,7 +30,9 @@ class GestureMathTest {
 
     @Test
     fun volumeDelta_usesVolumeFactor() {
-        assertEquals(0.12f, GestureMath.volumeDelta(-100f, 1000f), 0.001f)
+        assertEquals(0.045f, GestureMath.volumeDelta(-100f, 1000f), 0.001f)
+        assertEquals(GestureMath.MAX_VOLUME_STEP_DELTA, GestureMath.volumeDelta(-500f, 1000f, sensitivity = 1.2f), 0.001f)
+        assertEquals(-GestureMath.MAX_VOLUME_STEP_DELTA, GestureMath.volumeDelta(500f, 1000f, sensitivity = 1.2f), 0.001f)
     }
 
     @Test

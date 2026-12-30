@@ -12,6 +12,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class YoutubeMediaRequestsTest {
+    private val encodeDefaultsJson = kotlinx.serialization.json.Json { encodeDefaults = true }
     private fun session() = YoutubeWebSession("scope", WebAccount.AUTHENTICATED, 0, null, "user",
         "user||", "visitor", "actual-browser-UA", 1, null, "test", JsonObject(emptyMap()), { "SECRET_COOKIE" })
 
@@ -245,7 +246,7 @@ class YoutubeMediaRequestsTest {
     @Test fun serializedStreamCannotContainSessionCredentialsOrTokenHandles() {
         val plan = MediaRequestPlan(session(), StreamClient.WEB, MediaProtocol.HTTPS, MediaRange.HEADER, false)
         val stream = Stream().apply { formats = listOf(Format(url = "media", requestPlan = plan)); hlsRequestPlan = plan }
-        val json = kotlinx.serialization.json.Json { encodeDefaults = true }.encodeToString(
+        val json = encodeDefaultsJson.encodeToString(
             kotlinx.serialization.serializer(Stream::class.java), stream)
         assertFalse(json.contains("SECRET_COOKIE"))
         assertFalse(json.contains("requestPlan"))

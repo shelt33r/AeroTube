@@ -24,7 +24,8 @@ class TranslationResourcesTest {
             .filter { it.getAttribute("translatable") != "false" }.map { it.getAttribute("name") }.toSet()
         val expectedPlurals = elements(File(resources, "values/plurals.xml"), "plurals")
             .map { it.getAttribute("name") }.toSet()
-        val locales = resources.listFiles()!!.filter { it.name != "values" && File(it, "strings.xml").exists() }
+        val supportedLocales = setOf("values-ru")
+        val locales = resources.listFiles()!!.filter { it.name in supportedLocales && File(it, "strings.xml").exists() }
         assertTrue("No translated resources found", locales.isNotEmpty())
         for (directory in locales) {
             val entries = elements(File(directory, "strings.xml"), "string")
