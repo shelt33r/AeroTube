@@ -213,14 +213,24 @@ fun AppIconButton(
 ) {
     val interactions = rememberAppInteractions()
     val haptic = rememberHapticAction()
-    Box(modifier.size(diameter).clip(CircleShape)
-        .then(if (background != Color.Transparent) Modifier.background(background) else Modifier)
-        .appStateLayer(interactions, diameter / 2)
-        .hoverable(interactions, enabled = enabled)
-        .clickable(interactionSource = interactions, indication = null, enabled = enabled, role = Role.Button, onClick = { haptic(); onClick() })
-        .semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
-        if (pending) ActionProgress(color = color)
-        else AppIcon(icon, color = if (enabled) color else color.copy(alpha = 0.4f))
+    val touchSize = maxOf(diameter, 48.dp)
+    Box(
+        modifier
+            .size(touchSize)
+            .hoverable(interactions, enabled = enabled)
+            .clickable(interactionSource = interactions, indication = null, enabled = enabled, role = Role.Button, onClick = { haptic(); onClick() })
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(diameter).clip(CircleShape)
+                .then(if (background != Color.Transparent) Modifier.background(background) else Modifier)
+                .appStateLayer(interactions, diameter / 2),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (pending) ActionProgress(color = color)
+            else AppIcon(icon, color = if (enabled) color else color.copy(alpha = 0.4f))
+        }
     }
 }
 

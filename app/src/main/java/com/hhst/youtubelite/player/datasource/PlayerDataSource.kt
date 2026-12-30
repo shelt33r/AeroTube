@@ -128,10 +128,15 @@ class PlayerDataSource private constructor(
                     val upstream = youtubeFactory(http, range = dash, rn = false).setMediaRequests(plans)
                         .setPlanResolver { url -> byUrl[url]?.requestPlan }
                         .setSlowInitialReadListener(slow.takeIf { dash })
-                    if (!cached) upstream else maybeCache(context, upstream, CacheKeyFactory { spec ->
+                    val keyFactory = CacheKeyFactory { spec ->
                         byUrl[spec.uri.toString()]?.let(YoutubePlaybackCacheKey::of)
                             ?: VIDEO_PLAYBACK_CACHE_KEY.buildCacheKey(spec)
-                    })
+                    }
+                    val audioOnlyRequest = formats.isNotEmpty() && formats.all { it.audioOnly }
+                    if (!cached) upstream
+                    else if (audioOnlyRequest && NetworkQualityPolicy.isAudioOfflineCacheEnabled(context)) {
+                        AudioOfflineCache.wrapIfEnabled(context, enabled = true, upstream = upstream, keyFactory = keyFactory)
+                    } else maybeCache(context, upstream, keyFactory)
                 },
                 hlsFactory = { plan ->
                     val upstream = youtubeFactory(http, range = false, rn = false).setMediaRequests(plans, plan)

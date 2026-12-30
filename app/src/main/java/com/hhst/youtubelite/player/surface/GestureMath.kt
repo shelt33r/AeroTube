@@ -65,9 +65,14 @@ object GestureMath {
 
     private const val BRIGHTNESS_ZONE_END = 0.35f
     private const val VOLUME_ZONE_START = 0.65f
+    const val BOTTOM_SWIPE_UP_START_RATIO = 0.65f
 
     private const val BRIGHTNESS_FACTOR = 1.5f
-    private const val VOLUME_FACTOR = 1.2f
+    const val DEFAULT_VOLUME_FACTOR = 0.45f
+    const val MAX_VOLUME_STEP_DELTA = 0.08f
+
+    @Volatile
+    var volumeSensitivity: Float = DEFAULT_VOLUME_FACTOR
 
     fun doubleTapZone(x: Float, width: Float): DoubleTapZone = when {
         width <= 0f -> DoubleTapZone.CENTER
@@ -87,10 +92,11 @@ object GestureMath {
         return -dy / height * BRIGHTNESS_FACTOR
     }
 
-    /** Vertical drag → volume delta in [-1, 1]; up increases. */
-    fun volumeDelta(dy: Float, height: Float): Float {
+    /** Vertical drag → clamped volume delta in [-MAX_VOLUME_STEP_DELTA, MAX_VOLUME_STEP_DELTA]; up increases. */
+    fun volumeDelta(dy: Float, height: Float, sensitivity: Float = volumeSensitivity): Float {
         if (height <= 0f) return 0f
-        return -dy / height * VOLUME_FACTOR
+        val safeSensitivity = sensitivity.coerceIn(0.15f, 1.2f)
+        return (-dy / height * safeSensitivity).coerceIn(-MAX_VOLUME_STEP_DELTA, MAX_VOLUME_STEP_DELTA)
     }
 
     /** Chooses drag mode once touch slop is exceeded. */
@@ -101,11 +107,20 @@ object GestureMath {
         width: Float,
         verticalFeed: Boolean = false,
         fullscreenEntry: Boolean = false,
+        startY: Float = 0f,
+        height: Float = 0f,
+        bottomSwipeUpEnabled: Boolean = false,
     ): DragMode {
         if (abs(dx) > abs(dy)) return DragMode.SEEK
         // Shorts (and similar vertical feeds): every vertical drag switches
         // the page video; brightness/volume must not eat the swipe.
         if (verticalFeed) return DragMode.NONE
+        // Reserve upward drags starting in the bottom area so brightness/volume
+        // never hijack the gesture that opens the related videos carousel.
+        if (bottomSwipeUpEnabled && height > 0f && dy < 0f &&
+            startY >= height * BOTTOM_SWIPE_UP_START_RATIO) {
+            return DragMode.NONE
+        }
         if (fullscreenEntry && dy < 0f && startX >= width * .2f && startX <= width * .8f) return DragMode.NONE
         return when {
             startX < width * BRIGHTNESS_ZONE_END -> DragMode.BRIGHTNESS

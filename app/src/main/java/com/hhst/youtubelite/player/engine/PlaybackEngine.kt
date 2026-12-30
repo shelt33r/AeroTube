@@ -266,6 +266,12 @@ class PlaybackEngine(
     private val appContext = context.applicationContext
     private val trackSelector = DefaultTrackSelector(context)
     private val loadControl = AdaptiveLoadControl(context)
+    val sleepTimer = com.hhst.youtubelite.player.service.SleepTimerController { pause() }
+
+    init {
+        com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.applyVolumeSensitivity(appContext)
+        com.hhst.youtubelite.player.service.SleepTimerController.active = sleepTimer
+    }
 
     private val player: ExoPlayer = ExoPlayer.Builder(context)
         .setRenderersFactory(PlaybackRenderersFactory(context).setEnableDecoderFallback(true))
@@ -1915,7 +1921,9 @@ class PlaybackEngine(
             }
             Unit
         })
-        return resolver.resolve(stream, metadata, preferredQuality = pinnedQuality,
+        val effectiveQuality = pinnedQuality
+            ?: com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.effectiveQualityLimit(appContext)
+        return resolver.resolve(stream, metadata, preferredQuality = effectiveQuality,
             audioTrackKey = audioPreference, forceMuxed = muxedFallbackActive,
             subtitleKey = rememberedSubtitleKey(), diagnosticContext = context, onSlowInitialRead = slow)
     }
@@ -1926,6 +1934,7 @@ class PlaybackEngine(
         progressWatchdog.reset("completed")
         playbackOperation?.finish(DiagnosticOutcome.SUCCESS, "ended")
         persistPosition()
+        if (sleepTimer.consumeEndOfVideo()) return
         when (_snapshot.value.loopMode) {
             LoopMode.LOOP_ONE -> Unit // REPEAT_MODE_ONE already replays
             LoopMode.PAUSE_AT_END -> Unit

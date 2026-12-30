@@ -169,6 +169,28 @@ private fun GeneralSettings(
 
 @Composable
 private fun PlaybackSettings(preferences: Map<String, Boolean>, onToggle: (String, Boolean) -> Unit) {
+    val context = LocalContext.current
+    var wifiQuality by remember {
+        mutableStateOf(com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.getMaxQualityWifi(context))
+    }
+    var mobileQuality by remember {
+        mutableStateOf(com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.getMaxQualityMobile(context))
+    }
+    var wifiDialog by remember { mutableStateOf(false) }
+    var mobileDialog by remember { mutableStateOf(false) }
+    var volumeSensitivity by remember {
+        mutableStateOf(com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.getVolumeSensitivity(context))
+    }
+    var volumeDialog by remember { mutableStateOf(false) }
+    var sleepTimerDialog by remember { mutableStateOf(false) }
+    val sleepController = remember { com.hhst.youtubelite.player.service.SleepTimerController.active }
+    var sleepMode by remember {
+        mutableStateOf(
+            sleepController?.mode?.value
+                ?: com.hhst.youtubelite.player.service.SleepTimerController.Mode.Off,
+        )
+    }
+
     SettingsGroup(stringResource(R.string.settings_playback))
     SettingsToggle(stringResource(R.string.settings_background_play), stringResource(R.string.settings_background_play_summary),
         PreferenceKeys.ENABLE_BACKGROUND_PLAY, preferences, onToggle)
@@ -176,6 +198,129 @@ private fun PlaybackSettings(preferences: Map<String, Boolean>, onToggle: (Strin
         PreferenceKeys.ENABLE_PIP, preferences, onToggle)
     SettingsToggle(stringResource(R.string.settings_remember_position), stringResource(R.string.settings_remember_position_summary),
         PreferenceKeys.REMEMBER_LAST_POSITION, preferences, onToggle)
+    SettingsToggle(stringResource(R.string.remember_playback_speed), "",
+        PreferenceKeys.REMEMBER_PLAYBACK_SPEED, preferences, onToggle)
+    SettingsToggle(stringResource(R.string.remember_quality), "",
+        PreferenceKeys.REMEMBER_QUALITY, preferences, onToggle)
+    SettingsToggle(
+        stringResource(R.string.settings_audio_offline_cache),
+        stringResource(R.string.settings_audio_offline_cache_summary),
+        PreferenceKeys.AUDIO_OFFLINE_CACHE,
+        preferences,
+        onToggle = { key, enabled ->
+            com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.setAudioOfflineCacheEnabled(context, enabled)
+            onToggle(key, enabled)
+        },
+    )
+    SettingsRow(
+        stringResource(R.string.sleep_timer_title),
+        value = when (val current = sleepMode) {
+            is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Off ->
+                stringResource(R.string.sleep_timer_off)
+            is com.hhst.youtubelite.player.service.SleepTimerController.Mode.EndOfVideo ->
+                stringResource(R.string.sleep_timer_end_of_video)
+            is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Minutes ->
+                stringResource(R.string.sleep_timer_minutes, current.minutes)
+        },
+        tag = "settings-row-sleep-timer",
+        onClick = { sleepTimerDialog = true },
+    )
+    SettingsRow(
+        stringResource(R.string.settings_volume_swipe_sensitivity),
+        value = "${(volumeSensitivity * 100).toInt()}%",
+        tag = "settings-row-volume-sensitivity",
+        onClick = { volumeDialog = true },
+    )
+    SettingsGroup(stringResource(R.string.settings_group_quality))
+    SettingsRow(
+        stringResource(R.string.settings_max_quality_wifi),
+        value = if (wifiQuality == "auto") stringResource(R.string.settings_quality_auto) else wifiQuality,
+        tag = "settings-row-quality-wifi",
+        onClick = { wifiDialog = true },
+    )
+    SettingsRow(
+        stringResource(R.string.settings_max_quality_mobile),
+        value = if (mobileQuality == "auto") stringResource(R.string.settings_quality_auto) else mobileQuality,
+        tag = "settings-row-quality-mobile",
+        onClick = { mobileDialog = true },
+    )
+    if (wifiDialog) RadioDialog(
+        title = stringResource(R.string.settings_max_quality_wifi),
+        options = com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.QUALITY_OPTIONS.map { opt ->
+            (if (opt == "auto") stringResource(R.string.settings_quality_auto) else opt) to (opt == wifiQuality)
+        },
+        tag = "quality-wifi-dialog",
+        onSelect = { index ->
+            val selected = com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.QUALITY_OPTIONS[index]
+            wifiQuality = selected
+            com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.setMaxQualityWifi(context, selected)
+            wifiDialog = false
+        },
+        onDismiss = { wifiDialog = false },
+    )
+    if (mobileDialog) RadioDialog(
+        title = stringResource(R.string.settings_max_quality_mobile),
+        options = com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.QUALITY_OPTIONS.map { opt ->
+            (if (opt == "auto") stringResource(R.string.settings_quality_auto) else opt) to (opt == mobileQuality)
+        },
+        tag = "quality-mobile-dialog",
+        onSelect = { index ->
+            val selected = com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.QUALITY_OPTIONS[index]
+            mobileQuality = selected
+            com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.setMaxQualityMobile(context, selected)
+            mobileDialog = false
+        },
+        onDismiss = { mobileDialog = false },
+    )
+    if (volumeDialog) RadioDialog(
+        title = stringResource(R.string.settings_volume_swipe_sensitivity),
+        options = com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.VOLUME_SENSITIVITY_OPTIONS.map { opt ->
+            "${(opt * 100).toInt()}%" to (opt == volumeSensitivity)
+        },
+        tag = "volume-sensitivity-dialog",
+        onSelect = { index ->
+            val selected = com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.VOLUME_SENSITIVITY_OPTIONS[index]
+            volumeSensitivity = selected
+            com.hhst.youtubelite.player.datasource.NetworkQualityPolicy.setVolumeSensitivity(context, selected)
+            volumeDialog = false
+        },
+        onDismiss = { volumeDialog = false },
+    )
+    if (sleepTimerDialog) {
+        val presets = com.hhst.youtubelite.player.service.SleepTimerController.PRESET_MINUTES
+        val modes = listOf(com.hhst.youtubelite.player.service.SleepTimerController.Mode.Off) +
+            presets.map { com.hhst.youtubelite.player.service.SleepTimerController.Mode.Minutes(it) } +
+            listOf(com.hhst.youtubelite.player.service.SleepTimerController.Mode.EndOfVideo)
+        RadioDialog(
+            title = stringResource(R.string.sleep_timer_title),
+            options = modes.map { mode ->
+                val label = when (mode) {
+                    is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Off ->
+                        stringResource(R.string.sleep_timer_off)
+                    is com.hhst.youtubelite.player.service.SleepTimerController.Mode.EndOfVideo ->
+                        stringResource(R.string.sleep_timer_end_of_video)
+                    is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Minutes ->
+                        stringResource(R.string.sleep_timer_minutes, mode.minutes)
+                }
+                label to (mode == sleepMode)
+            },
+            tag = "sleep-timer-dialog",
+            onSelect = { index ->
+                val selected = modes[index]
+                sleepMode = selected
+                when (selected) {
+                    is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Off ->
+                        sleepController?.cancel()
+                    is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Minutes ->
+                        sleepController?.setMinutes(selected.minutes)
+                    is com.hhst.youtubelite.player.service.SleepTimerController.Mode.EndOfVideo ->
+                        sleepController?.setEndOfVideo()
+                }
+                sleepTimerDialog = false
+            },
+            onDismiss = { sleepTimerDialog = false },
+        )
+    }
 }
 
 @Composable

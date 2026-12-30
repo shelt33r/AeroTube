@@ -23,13 +23,38 @@ object CodecCapabilities {
     private val SOFTWARE_DECODER_MARKERS = listOf(
         "c2.android.",
         "omx.google.",
+        "omx.ffmpeg.",
+        "c2.ffmpeg.",
         "dav1d",
+        "libgav1",
+        "libaom",
         "av1.decoder",
+        ".sw.",
+        "sw.decoder",
+        "software",
+        "omx.sec.avc.sw",
+        "omx.sec.hevc.sw",
+        "omx.sec.vp9.sw",
+        "omx.sec.vp8.sw",
+        "omx.qcom.video.decoder.sw",
     )
 
     internal fun isSoftwareDecoderName(name: String): Boolean {
         val lower = name.lowercase()
-        return SOFTWARE_DECODER_MARKERS.any { lower.contains(it) }
+        return SOFTWARE_DECODER_MARKERS.any { lower.contains(it) } ||
+            lower.endsWith(".sw") ||
+            lower.contains(".sw_")
+    }
+
+    private fun isHardwareAcceleratedCodec(info: android.media.MediaCodecInfo): Boolean {
+        if (isSoftwareDecoderName(info.name)) return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            info.isHardwareAccelerated && !info.isSoftwareOnly
+        } else {
+            val lower = info.name.lowercase()
+            // On API 24-28 only trust vendor hardware decoder prefixes rather than assuming unknown = HW.
+            !lower.startsWith("omx.google.") && !lower.startsWith("c2.android.") && !lower.contains("sw")
+        }
     }
 
     /**
@@ -49,14 +74,8 @@ object CodecCapabilities {
             candidates.filter { mime ->
                 codecInfos.any { info ->
                     if (info.isEncoder) return@any false
-                    if (isSoftwareDecoderName(info.name)) return@any false
-                    val supportsMime = info.supportedTypes.any { it.equals(mime, ignoreCase = true) }
-                    if (!supportsMime) return@any false
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        info.isHardwareAccelerated
-                    } else {
-                        true
-                    }
+                    if (!isHardwareAcceleratedCodec(info)) return@any false
+                    info.supportedTypes.any { it.equals(mime, ignoreCase = true) }
                 }
             }
         }.getOrNull().orEmpty()

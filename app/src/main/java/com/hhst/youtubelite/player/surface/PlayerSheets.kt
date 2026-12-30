@@ -19,6 +19,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
@@ -69,6 +78,7 @@ sealed interface PlayerDialog {
     data object Captions : PlayerDialog
     data object Info : PlayerDialog
     data object Cast : PlayerDialog
+    data object SleepTimer : PlayerDialog
 }
 
 /** Anchored popup menus opened directly from the chrome. */
@@ -107,6 +117,7 @@ fun PlayerSheetHost(
                 onQueue = onOpenQueue,
                 onLoop = onOpenQueue?.let { { onDismiss(); onOpenDialog(PlayerDialog.EndBehavior) } },
                 loopMode = state.loopMode,
+                onSleepTimer = { onDismiss(); onOpenDialog(PlayerDialog.SleepTimer) },
                 onSpeed = { onDismiss(); onOpenDialog(PlayerDialog.Speed) },
                 onQuality = { onDismiss(); onOpenDialog(PlayerDialog.Quality) },
                 showPip = state.pipAvailable,
@@ -309,6 +320,90 @@ fun PlayerDialogHost(
             onDiscovery = callbacks::onCastDiscovery,
             onDismiss = onDismiss,
         )
+        PlayerDialog.SleepTimer -> {
+            val controller = com.hhst.youtubelite.player.service.SleepTimerController.active
+            var showCustomInput by remember { mutableStateOf(false) }
+            var customText by remember { mutableStateOf("20") }
+            if (showCustomInput) {
+                AlertDialog(
+                    onDismissRequest = onDismiss,
+                    title = { Text(stringResource(R.string.sleep_timer_title)) },
+                    text = {
+                        OutlinedTextField(
+                            value = customText,
+                            onValueChange = { next -> customText = next.filter { it.isDigit() }.take(4) },
+                            label = { Text(stringResource(R.string.sleep_timer_custom_hint)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth().testTag("sleep-timer-custom-input"),
+                        )
+                    },
+                    confirmButton = {
+                        val minutes = customText.toIntOrNull()?.coerceIn(1, 1440)
+                        TextButton(
+                            enabled = minutes != null,
+                            onClick = {
+                                if (minutes != null) controller?.setMinutes(minutes)
+                                onDismiss()
+                            },
+                        ) { Text(stringResource(R.string.sleep_timer_set)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showCustomInput = false }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    },
+                )
+            } else {
+                val customMarker = com.hhst.youtubelite.player.service.SleepTimerController.Mode.Minutes(-1)
+                val modes = listOf(com.hhst.youtubelite.player.service.SleepTimerController.Mode.Off) +
+                    com.hhst.youtubelite.player.service.SleepTimerController.PRESET_MINUTES.map {
+                        com.hhst.youtubelite.player.service.SleepTimerController.Mode.Minutes(it)
+                    } +
+                    listOf(
+                        com.hhst.youtubelite.player.service.SleepTimerController.Mode.EndOfVideo,
+                        customMarker,
+                    )
+                OptionDialog(
+                    title = stringResource(R.string.sleep_timer_title),
+                    rows = modes.map { mode ->
+                        val label = when {
+                            mode == customMarker -> stringResource(R.string.sleep_timer_custom)
+                            mode is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Off ->
+                                stringResource(R.string.sleep_timer_off)
+                            mode is com.hhst.youtubelite.player.service.SleepTimerController.Mode.EndOfVideo ->
+                                stringResource(R.string.sleep_timer_end_of_video)
+                            mode is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Minutes ->
+                                stringResource(R.string.sleep_timer_minutes, mode.minutes)
+                            else -> stringResource(R.string.sleep_timer_off)
+                        }
+                        OptionRow(mode, label)
+                    },
+                    selected = controller?.mode?.value
+                        ?: com.hhst.youtubelite.player.service.SleepTimerController.Mode.Off,
+                    onPick = { selected ->
+                        when {
+                            selected == customMarker -> showCustomInput = true
+                            selected is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Minutes -> {
+                                controller?.setMinutes(selected.minutes)
+                                onDismiss()
+                            }
+                            selected is com.hhst.youtubelite.player.service.SleepTimerController.Mode.EndOfVideo -> {
+                                controller?.setEndOfVideo()
+                                onDismiss()
+                            }
+                            else -> {
+                                controller?.cancel()
+                                onDismiss()
+                            }
+                        }
+                    },
+                    onDismiss = onDismiss,
+                    fullscreen = state.fullscreen && !state.mini,
+                    tag = "player-dialog-sleep-timer",
+                )
+            }
+        }
     }
 }
 
@@ -317,6 +412,7 @@ private fun MoreSheet(
     onQueue: (() -> Unit)?,
     onLoop: (() -> Unit)?,
     loopMode: LoopMode,
+    onSleepTimer: () -> Unit,
     onSpeed: (() -> Unit)?,
     onQuality: (() -> Unit)?,
     showPip: Boolean,
@@ -344,6 +440,17 @@ private fun MoreSheet(
         onQueue?.let { MoreRow(R.drawable.ic_queue, stringResource(R.string.queue), it) }
         MoreRow(R.drawable.ic_queue_add, stringResource(R.string.add_to_queue), onQueueAdd)
         onLoop?.let { MoreRow(PlayerUi.loopIcon(loopMode), stringResource(PlayerUi.loopLabelRes(loopMode)), it) }
+        val sleepMode = com.hhst.youtubelite.player.service.SleepTimerController.active?.mode?.value
+            ?: com.hhst.youtubelite.player.service.SleepTimerController.Mode.Off
+        val sleepLabel = when (sleepMode) {
+            is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Off ->
+                stringResource(R.string.sleep_timer_title)
+            is com.hhst.youtubelite.player.service.SleepTimerController.Mode.EndOfVideo ->
+                "${stringResource(R.string.sleep_timer_title)}: ${stringResource(R.string.sleep_timer_end_of_video)}"
+            is com.hhst.youtubelite.player.service.SleepTimerController.Mode.Minutes ->
+                "${stringResource(R.string.sleep_timer_title)}: ${stringResource(R.string.sleep_timer_minutes, sleepMode.minutes)}"
+        }
+        MoreRow(R.drawable.ic_playback_speed, sleepLabel, onSleepTimer)
         MoreDivider()
         MoreRow(R.drawable.ic_cast, stringResource(R.string.cast), onCast)
         if (showPip) MoreRow(R.drawable.ic_pip, stringResource(R.string.pip), onPip)

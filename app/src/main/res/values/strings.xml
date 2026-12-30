@@ -733,4 +733,18 @@
     <string name="signin_error_connection">No connection. Check the network and try again.</string>
     <string name="signin_error_refused">YouTube refused the sign-in. Try again.</string>
     <string name="signin_error_failed">Sign-in failed. Try again.</string>
+    <string name="settings_audio_offline_cache">Cache audio for offline</string>
+    <string name="settings_audio_offline_cache_summary">Keep up to 128 MB of audio tracks locally for road listening</string>
+    <string name="settings_group_quality">Network quality limits</string>
+    <string name="settings_max_quality_wifi">Max quality on Wi-Fi</string>
+    <string name="settings_max_quality_mobile">Max quality on mobile data</string>
+    <string name="settings_quality_auto">Auto (no limit)</string>
+    <string name="sleep_timer_title">Sleep timer</string>
+    <string name="sleep_timer_off">Off</string>
+    <string name="sleep_timer_end_of_video">End of video</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_custom">Custom…</string>
+    <string name="sleep_timer_custom_hint">Minutes (1–1440)</string>
+    <string name="sleep_timer_set">Set</string>
+    <string name="settings_volume_swipe_sensitivity">Volume swipe sensitivity</string>
 </resources>

@@ -269,7 +269,7 @@ private suspend fun AwaitPointerEventScope.trackDrag(
         if (!dragResolved && dragMode == GestureMath.DragMode.NONE) {
             if (max(abs(totalDx), abs(totalDy)) > slop) {
                 if (change.isConsumed) return // a child owns this drag
-                if (bottomSwipeUpEnabled() && start.y >= height * 0.65f &&
+                if (bottomSwipeUpEnabled() && start.y >= height * GestureMath.BOTTOM_SWIPE_UP_START_RATIO &&
                     totalDy < 0f && abs(totalDy) > abs(totalDx)) {
                     dragResolved = true
                     bottomSwipeActive = true
@@ -277,8 +277,17 @@ private suspend fun AwaitPointerEventScope.trackDrag(
                     continue
                 }
                 dragResolved = true
-                rawMode = GestureMath.resolveDragMode(totalDx, totalDy, start.x, width, verticalFeed,
-                    fullscreenEntry && zoneEnabled(GestureMath.GestureZone.FULLSCREEN_SWIPE))
+                rawMode = GestureMath.resolveDragMode(
+                    dx = totalDx,
+                    dy = totalDy,
+                    startX = start.x,
+                    width = width,
+                    verticalFeed = verticalFeed,
+                    fullscreenEntry = fullscreenEntry && zoneEnabled(GestureMath.GestureZone.FULLSCREEN_SWIPE),
+                    startY = start.y,
+                    height = height,
+                    bottomSwipeUpEnabled = bottomSwipeUpEnabled(),
+                )
                 dragMode = when (rawMode) {
                     GestureMath.DragMode.SEEK ->
                         if (zoneEnabled(GestureMath.GestureZone.SEEK)) rawMode else GestureMath.DragMode.NONE

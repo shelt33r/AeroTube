@@ -728,4 +728,18 @@
     <string name="signin_error_connection">Нет подключения. Проверьте сеть и повторите попытку.</string>
     <string name="signin_error_refused">YouTube отклонил вход. Повторите попытку.</string>
     <string name="signin_error_failed">Не удалось войти. Повторите попытку.</string>
+    <string name="settings_audio_offline_cache">Кэшировать аудио для офлайна</string>
+    <string name="settings_audio_offline_cache_summary">Хранить до 128 МБ аудиодорожек локально для прослушивания в дороге</string>
+    <string name="settings_group_quality">Лимиты качества по сети</string>
+    <string name="settings_max_quality_wifi">Макс. качество по Wi-Fi</string>
+    <string name="settings_max_quality_mobile">Макс. качество по мобильной сети</string>
+    <string name="settings_quality_auto">Авто (без лимита)</string>
+    <string name="sleep_timer_title">Таймер сна</string>
+    <string name="sleep_timer_off">Выкл.</string>
+    <string name="sleep_timer_end_of_video">В конце видео</string>
+    <string name="sleep_timer_minutes">%1$d мин</string>
+    <string name="sleep_timer_custom">Своё время…</string>
+    <string name="sleep_timer_custom_hint">Минуты (1–1440)</string>
+    <string name="sleep_timer_set">Установить</string>
+    <string name="settings_volume_swipe_sensitivity">Чувствительность свайпа громкости</string>
 </resources>
