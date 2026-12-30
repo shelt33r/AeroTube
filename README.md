@@ -1,4 +1,4 @@
-**English** | [Русский](README.ru.md)
+<p align="center"><strong>English</strong> | <a href="README.ru.md">Русский</a></p>
 
 <div align="center">
   <h1>AeroTube</h1>
