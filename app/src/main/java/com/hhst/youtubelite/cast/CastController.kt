@@ -139,8 +139,8 @@ class CastController(
                 publishRoutes()
                 onSessionStarted?.invoke()
             } }
-            override fun onMediaStatus(raw: String?, position: Long, duration: Long, idleReason: String?) { main.post {
-                if (generation == sessionGeneration) castPlayer?.status(raw, position, duration, idleReason)
+            override fun onMediaStatus(playerState: String?, positionMs: Long, durationMs: Long, idleReason: String?) { main.post {
+                if (generation == sessionGeneration) castPlayer?.status(playerState, positionMs, durationMs, idleReason)
             } }
             override fun onLaunchError(reason: String) { trace.error("receiver_launch_failed", null); failed("launch", reason) }
             override fun onChannelError(reason: String) { trace.error("channel_failed", null); failed("connection", reason) }

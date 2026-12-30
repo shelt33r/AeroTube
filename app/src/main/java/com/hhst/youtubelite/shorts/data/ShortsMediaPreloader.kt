@@ -212,7 +212,7 @@ class ShortsMediaPreloader(
         // Use playback's decoder-aware selector and shared bandwidth estimate. Highest height /
         // bitrate alone can warm another codec or frame rate, leaving the first frame cold.
         val maxHeight = demand?.height?.takeIf { it > 0 } ?: Int.MAX_VALUE
-        val parameters = TrackSelectionParameters.Builder(context).apply {
+        val parameters = TrackSelectionParameters.Builder().apply {
             if (maxHeight != Int.MAX_VALUE) {
                 setMinVideoSize(0, maxHeight)
                 setMaxVideoSize(Int.MAX_VALUE, maxHeight)
@@ -271,7 +271,7 @@ class ShortsMediaPreloader(
         val audios = StreamSelection.preferPlayable(
             StreamSelection.audioCandidates(candidates.filter { it.audioOnly && it.hasDashRanges }), false)
         val pool = StreamSelection.filterBest(videos)
-        val parameters = TrackSelectionParameters.Builder(context).apply {
+        val parameters = TrackSelectionParameters.Builder().apply {
             demand?.height?.takeIf { it > 0 }?.let {
                 setMinVideoSize(0, it); setMaxVideoSize(Int.MAX_VALUE, it)
             }

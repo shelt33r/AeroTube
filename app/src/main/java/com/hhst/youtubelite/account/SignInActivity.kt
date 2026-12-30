@@ -2,6 +2,7 @@ package com.hhst.youtubelite.account
 
 import com.hhst.youtubelite.ui.noticeText
 import androidx.compose.ui.res.stringResource
+import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
 import com.hhst.youtubelite.R
@@ -33,12 +34,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.net.toUri
@@ -131,7 +134,8 @@ class SignInActivity : com.hhst.youtubelite.ui.NativeActivity() {
 
     @Composable
     private fun ReadyBlock(state: SignInUiState.Ready) {
-        val clipboard = LocalClipboardManager.current
+        val clipboard = LocalClipboard.current
+        val scope = rememberCoroutineScope()
         Column(Modifier.fillMaxWidth().testTag("signin-ready")) {
             AppText(stringResource(R.string.ui_sign_in_with_your_google_account), size = 20, line = 26, weight = FontWeight.Medium)
             Spacer(Modifier.height(24.dp))
@@ -150,7 +154,7 @@ class SignInActivity : com.hhst.youtubelite.ui.NativeActivity() {
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 AppText(state.userCode, size = 28, line = 34, weight = FontWeight.Bold,
                     modifier = Modifier.testTag("signin-code"))
-                AppTextButton(onClick = { clipboard.setText(AnnotatedString(state.userCode)) },
+                AppTextButton(onClick = { scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("code", state.userCode))) } },
                     modifier = Modifier.testTag("signin-copy")) {
                     AppText(stringResource(R.string.ui_copy_code), size = 14, line = 20, weight = FontWeight.Medium, color = AppStyle.Action)
                 }

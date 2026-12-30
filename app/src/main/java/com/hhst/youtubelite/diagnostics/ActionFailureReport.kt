@@ -69,7 +69,6 @@ data class ActionFailureReport(val id: String, val operation: String, val summar
                 RequestFailure.INVALID -> "invalid_request"
                 RequestFailure.CANCELLED -> "cancelled"
                 RequestFailure.UNSUPPORTED -> "unsupported"
-                else -> "unexpected"
             }
         }
     }

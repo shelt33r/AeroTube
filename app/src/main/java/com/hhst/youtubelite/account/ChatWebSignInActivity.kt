@@ -86,8 +86,6 @@ class ChatWebSignInActivity : ComponentActivity() {
         }
         browser.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = !allowed(request.url.toString())
-            @Suppress("OverridingDeprecatedMember")
-            override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean = !allowed(url)
         }
         web = browser
         timers.attach(browser)

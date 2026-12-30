@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.update
  * Derived from session identity fields only — never rotating access tokens — so a stored
  * queue survives restarts and token refreshes under the same owner.
  */
+@ConsistentCopyVisibility
 data class QueueOwner private constructor(val id: String) {
     companion object {
         /** Every signed-out state, including the whole-app anonymous switch. */

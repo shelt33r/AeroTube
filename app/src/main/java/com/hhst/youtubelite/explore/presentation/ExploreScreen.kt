@@ -114,24 +114,24 @@ private val columnStatesSaver: Saver<androidx.compose.runtime.snapshots.Snapshot
     save = { states -> states.entries.associate { (category, state) ->
         category.name to listOf(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset) } },
     restore = { saved -> mutableStateMapOf<ExploreCategory, LazyListState>().apply {
-        saved.forEach { (name, pos) -> val p = pos as List<Int>
-            put(ExploreCategory.valueOf(name), LazyListState(p[0], p[1])) } } },
+        saved.forEach { (name, pos) -> val p = pos as? List<*> ?: return@forEach
+            put(ExploreCategory.valueOf(name), LazyListState(p.getOrNull(0) as? Int ?: 0, p.getOrNull(1) as? Int ?: 0)) } } },
 )
 
 private val gridStatesSaver: Saver<androidx.compose.runtime.snapshots.SnapshotStateMap<ExploreCategory, LazyGridState>, Any> = mapSaver(
     save = { states -> states.entries.associate { (category, state) ->
         category.name to listOf(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset) } },
     restore = { saved -> mutableStateMapOf<ExploreCategory, LazyGridState>().apply {
-        saved.forEach { (name, pos) -> val p = pos as List<Int>
-            put(ExploreCategory.valueOf(name), LazyGridState(p[0], p[1])) } } },
+        saved.forEach { (name, pos) -> val p = pos as? List<*> ?: return@forEach
+            put(ExploreCategory.valueOf(name), LazyGridState(p.getOrNull(0) as? Int ?: 0, p.getOrNull(1) as? Int ?: 0)) } } },
 )
 
 private val shelfStatesSaver: Saver<androidx.compose.runtime.snapshots.SnapshotStateMap<String, LazyListState>, Any> = mapSaver(
     save = { states -> states.entries.associate { (key, state) ->
         key to listOf(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset) } },
     restore = { saved -> mutableStateMapOf<String, LazyListState>().apply {
-        saved.forEach { (key, pos) -> val p = pos as List<Int>
-            put(key, LazyListState(p[0], p[1])) } } },
+        saved.forEach { (key, pos) -> val p = pos as? List<*> ?: return@forEach
+            put(key, LazyListState(p.getOrNull(0) as? Int ?: 0, p.getOrNull(1) as? Int ?: 0)) } } },
 )
 
 /**
